@@ -4,6 +4,7 @@ import { PrismaClient } from "@prisma/client";
 type UnknownRecord = Record<string, unknown>;
 
 const UNIQUE_READ_OPS = new Set(["findUnique", "findUniqueOrThrow"]);
+const UNIQUE_WRITE_OPS = new Set(["update", "delete"]);
 
 const WHERE_FILTER_OPS = new Set([
   "findFirst",
@@ -12,9 +13,7 @@ const WHERE_FILTER_OPS = new Set([
   "count",
   "aggregate",
   "groupBy",
-  "update",
   "updateMany",
-  "delete",
   "deleteMany",
 ]);
 
@@ -38,6 +37,21 @@ function scopeWhere(
     return tenantFilter;
   }
   return { AND: [existingWhere, tenantFilter] };
+}
+
+function scopeUniqueWhere(
+  existingWhere: unknown,
+  tenantField: "id" | "practice_id",
+  practiceId: string,
+  model: string,
+): UnknownRecord {
+  if (!isRecord(existingWhere)) {
+    return { [tenantField]: practiceId };
+  }
+  if (tenantField in existingWhere && existingWhere[tenantField] !== practiceId) {
+    throw new NotFoundException(`${model} not found`);
+  }
+  return { ...existingWhere, [tenantField]: practiceId };
 }
 
 function scopeCreateData(
@@ -81,6 +95,16 @@ export function createTenantPrismaClient(base: PrismaClient, getPracticeId: () =
             return result;
           }
 
+          if (UNIQUE_WRITE_OPS.has(operation)) {
+            argsRecord["where"] = scopeUniqueWhere(
+              argsRecord["where"],
+              tenantField,
+              practiceId,
+              model,
+            );
+            return query(argsRecord as typeof args);
+          }
+
           if (WHERE_FILTER_OPS.has(operation)) {
             argsRecord["where"] = scopeWhere(argsRecord["where"], tenantField, practiceId);
             return query(argsRecord as typeof args);
@@ -92,7 +116,12 @@ export function createTenantPrismaClient(base: PrismaClient, getPracticeId: () =
           }
 
           if (operation === "upsert") {
-            argsRecord["where"] = scopeWhere(argsRecord["where"], tenantField, practiceId);
+            argsRecord["where"] = scopeUniqueWhere(
+              argsRecord["where"],
+              tenantField,
+              practiceId,
+              model,
+            );
             argsRecord["create"] = scopeCreateData(argsRecord["create"], tenantField, practiceId);
             if (isRecord(argsRecord["update"])) {
               const updateCopy: UnknownRecord = { ...argsRecord["update"] };
