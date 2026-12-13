@@ -1,3 +1,258 @@
-generator client { provider = "prisma-client-js" }
-datasource db { provider = "postgresql"; url = env("DATABASE_URL") }
-// Models added in T-002.
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DATABASE_URL_UNPOOLED")
+}
+
+// Tenant root. `practices.id` IS the practice_id referenced by every other table.
+// All timestamps are TIMESTAMPTZ, stored in UTC; convert to Europe/Berlin only for display.
+
+enum Role {
+  ADMIN
+  MANAGER
+  EMPLOYEE
+}
+
+enum LeaveType {
+  VACATION
+  SICK_AU // Arbeitsunfähigkeit: dates/status only, never a diagnosis
+  UNPAID
+  SPECIAL
+  OVERTIME_COMP
+}
+
+enum LeaveStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  CANCELLED
+}
+
+enum ShiftStatus {
+  DRAFT
+  PUBLISHED
+  CANCELLED
+}
+
+enum AlertSeverity {
+  RED
+  AMBER
+  BLUE
+}
+
+model Practice {
+  id         String   @id @default(uuid()) @db.Uuid
+  name       String
+  bundesland String // ISO 3166-2:DE subdivision code without prefix, e.g. "BY"
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+  updated_at DateTime @updatedAt @db.Timestamptz(6)
+
+  locations         Location[]
+  employee_types    EmployeeType[]
+  employees         Employee[]
+  time_entries      TimeEntry[]
+  break_entries     BreakEntry[]
+  shift_plans       ShiftPlan[]
+  leave_requests    LeaveRequest[]
+  public_holidays   PublicHoliday[]
+  compliance_alerts ComplianceAlert[]
+  audit_logs        AuditLog[]
+
+  @@map("practices")
+}
+
+model Location {
+  id          String   @id @default(uuid()) @db.Uuid
+  practice_id String   @db.Uuid
+  name        String
+  bundesland  String
+  created_at  DateTime @default(now()) @db.Timestamptz(6)
+  updated_at  DateTime @updatedAt @db.Timestamptz(6)
+
+  practice    Practice    @relation(fields: [practice_id], references: [id])
+  employees   Employee[]
+  shift_plans ShiftPlan[]
+
+  @@index([practice_id])
+  @@map("locations")
+}
+
+model EmployeeType {
+  id                   String   @id @default(uuid()) @db.Uuid
+  practice_id          String   @db.Uuid
+  name                 String
+  weekly_hours         Decimal  @db.Decimal(5, 2)
+  monthly_earnings_cap Decimal? @db.Decimal(10, 2) // e.g. Minijob limit in EUR
+  is_minor             Boolean  @default(false) // JArbSchG (<18)
+  berufsschule_credit  Boolean  @default(false) // school days credited as work time
+  notdienst_eligible   Boolean  @default(false)
+  created_at           DateTime @default(now()) @db.Timestamptz(6)
+  updated_at           DateTime @updatedAt @db.Timestamptz(6)
+
+  practice  Practice   @relation(fields: [practice_id], references: [id])
+  employees Employee[]
+
+  @@unique([practice_id, name])
+  @@map("employee_types")
+}
+
+model Employee {
+  id                     String   @id @default(uuid()) @db.Uuid
+  practice_id            String   @db.Uuid
+  location_id            String?  @db.Uuid
+  employee_type_id       String   @db.Uuid
+  first_name             String
+  last_name              String
+  email                  String
+  role                   Role     @default(EMPLOYEE)
+  birth_date             DateTime @db.Date
+  vacation_days_per_year Int      @default(30)
+  active                 Boolean  @default(true)
+  created_at             DateTime @default(now()) @db.Timestamptz(6)
+  updated_at             DateTime @updatedAt @db.Timestamptz(6)
+
+  practice       Practice          @relation(fields: [practice_id], references: [id])
+  location       Location?         @relation(fields: [location_id], references: [id])
+  employee_type  EmployeeType      @relation(fields: [employee_type_id], references: [id])
+  time_entries   TimeEntry[]
+  shift_plans    ShiftPlan[]
+  leave_requests LeaveRequest[]
+  alerts         ComplianceAlert[]
+
+  @@unique([practice_id, email])
+  @@index([practice_id, location_id])
+  @@map("employees")
+}
+
+model TimeEntry {
+  id            String    @id @default(uuid()) @db.Uuid
+  practice_id   String    @db.Uuid
+  employee_id   String    @db.Uuid
+  clock_in_utc  DateTime  @db.Timestamptz(6)
+  clock_out_utc DateTime? @db.Timestamptz(6)
+  note          String?
+  created_at    DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at    DateTime  @updatedAt @db.Timestamptz(6)
+
+  practice      Practice     @relation(fields: [practice_id], references: [id])
+  employee      Employee     @relation(fields: [employee_id], references: [id])
+  break_entries BreakEntry[]
+
+  @@index([practice_id, employee_id, clock_in_utc])
+  @@map("time_entries")
+}
+
+model BreakEntry {
+  id            String    @id @default(uuid()) @db.Uuid
+  practice_id   String    @db.Uuid
+  time_entry_id String    @db.Uuid
+  start_utc     DateTime  @db.Timestamptz(6)
+  end_utc       DateTime? @db.Timestamptz(6)
+  created_at    DateTime  @default(now()) @db.Timestamptz(6)
+  updated_at    DateTime  @updatedAt @db.Timestamptz(6)
+
+  practice   Practice  @relation(fields: [practice_id], references: [id])
+  time_entry TimeEntry @relation(fields: [time_entry_id], references: [id], onDelete: Cascade)
+
+  @@index([practice_id, time_entry_id])
+  @@map("break_entries")
+}
+
+model ShiftPlan {
+  id          String      @id @default(uuid()) @db.Uuid
+  practice_id String      @db.Uuid
+  employee_id String      @db.Uuid
+  location_id String?     @db.Uuid
+  start_utc   DateTime    @db.Timestamptz(6)
+  end_utc     DateTime    @db.Timestamptz(6)
+  status      ShiftStatus @default(DRAFT)
+  created_at  DateTime    @default(now()) @db.Timestamptz(6)
+  updated_at  DateTime    @updatedAt @db.Timestamptz(6)
+
+  practice Practice  @relation(fields: [practice_id], references: [id])
+  employee Employee  @relation(fields: [employee_id], references: [id])
+  location Location? @relation(fields: [location_id], references: [id])
+
+  @@index([practice_id, employee_id, start_utc])
+  @@index([practice_id, location_id, start_utc])
+  @@map("shift_plans")
+}
+
+// NO diagnosis fields (AU): type, status and dates only.
+model LeaveRequest {
+  id          String      @id @default(uuid()) @db.Uuid
+  practice_id String      @db.Uuid
+  employee_id String      @db.Uuid
+  type        LeaveType
+  status      LeaveStatus @default(PENDING)
+  start_date  DateTime    @db.Date
+  end_date    DateTime    @db.Date
+  created_at  DateTime    @default(now()) @db.Timestamptz(6)
+  updated_at  DateTime    @updatedAt @db.Timestamptz(6)
+
+  practice Practice @relation(fields: [practice_id], references: [id])
+  employee Employee @relation(fields: [employee_id], references: [id])
+
+  @@index([practice_id, employee_id, start_date])
+  @@index([practice_id, status])
+  @@map("leave_requests")
+}
+
+model PublicHoliday {
+  id           String   @id @default(uuid()) @db.Uuid
+  practice_id  String   @db.Uuid
+  date         DateTime @db.Date
+  name         String
+  day_fraction Decimal  @default(1.0) @db.Decimal(2, 1) // 0.5 for 24/31 Dec
+  created_at   DateTime @default(now()) @db.Timestamptz(6)
+  updated_at   DateTime @updatedAt @db.Timestamptz(6)
+
+  practice Practice @relation(fields: [practice_id], references: [id])
+
+  @@unique([practice_id, date])
+  @@map("public_holidays")
+}
+
+model ComplianceAlert {
+  id          String        @id @default(uuid()) @db.Uuid
+  practice_id String        @db.Uuid
+  employee_id String        @db.Uuid
+  code        String
+  severity    AlertSeverity
+  message     String
+  occurred_at DateTime      @db.Timestamptz(6)
+  resolved_at DateTime?     @db.Timestamptz(6)
+  created_at  DateTime      @default(now()) @db.Timestamptz(6)
+  updated_at  DateTime      @updatedAt @db.Timestamptz(6)
+
+  practice Practice @relation(fields: [practice_id], references: [id])
+  employee Employee @relation(fields: [employee_id], references: [id])
+
+  @@index([practice_id, employee_id, occurred_at])
+  @@index([practice_id, severity, resolved_at])
+  @@map("compliance_alerts")
+}
+
+// Immutable: UPDATE/DELETE/TRUNCATE are rejected by DB triggers (see migrations).
+model AuditLog {
+  id          String   @id @default(uuid()) @db.Uuid
+  practice_id String   @db.Uuid
+  actor_id    String   @db.Uuid
+  entity      String
+  entity_id   String
+  before      Json?
+  after       Json?
+  reason      String // required for manual edits
+  approver_id String?  @db.Uuid
+  created_at  DateTime @default(now()) @db.Timestamptz(6)
+
+  practice Practice @relation(fields: [practice_id], references: [id])
+
+  @@index([practice_id, entity, entity_id])
+  @@index([practice_id, created_at])
+  @@map("audit_logs")
+}
