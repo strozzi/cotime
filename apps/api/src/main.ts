@@ -1,19 +1,14 @@
 import "reflect-metadata";
 import { NestFactory } from "@nestjs/core";
-import { Module, Controller, Get } from "@nestjs/common";
+import { AppModule } from "./app.module";
+import { GlobalValidationPipe } from "./common/validation.pipe";
+import { ConfigService } from "./config/config.service";
 
-@Controller("health")
-class HealthController {
-  @Get() get() {
-    return { status: "ok" };
-  }
-}
-
-@Module({ controllers: [HealthController] })
-class AppModule {}
-
-async function bootstrap() {
+async function bootstrap(): Promise<void> {
   const app = await NestFactory.create(AppModule);
-  await app.listen(process.env.PORT ?? 3000);
+  const config = app.get(ConfigService);
+  app.useGlobalPipes(new GlobalValidationPipe());
+  await app.listen(config.port);
 }
+
 void bootstrap();
