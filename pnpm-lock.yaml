@@ -138,6 +138,10 @@ importers:
         version: 2.1.9(@types/node@26.6.12)(terser@5.51.4)
 
   packages/compliance:
+    dependencies:
+      feiertagejs:
+        specifier: ^1.5.1
+        version: 1.5.1
     devDependencies:
       '@vitest/coverage-v8':
         specifier: ^2.1.9
@@ -1753,6 +1757,10 @@ packages:
     peerDependenciesMeta:
       picomatch:
         optional: true
+
+  feiertagejs@1.5.1:
+    resolution: {integrity: sha512-K+erJKNcWGMmy2j9Ayn0MeinEt6LUXyQlUCjIkVR22jlPHJcI42227O+KF5/AB8MURuTUqO/kQSJwYoK/JaQHw==}
+    engines: {node: '>=8.0.0'}
 
   fflate@0.8.4:
     resolution: {integrity: sha512-31zLjOeUJqsPvFbeH42HtJbWsD1yuoqmx8qkBr34rC7FbWbN8R8wdFydoXLcT2zM+LjOdXZxUQ6e7lcub5vuoQ==}
@@ -3926,6 +3934,14 @@ snapshots:
       chai: 5.3.3
       tinyrainbow: 1.2.0
 
+  '@vitest/mocker@2.1.9(vite@5.4.21(@types/node@22.20.8)(terser@5.51.4))':
+    dependencies:
+      '@vitest/spy': 2.1.9
+      estree-walker: 3.0.3
+      magic-string: 0.30.21
+    optionalDependencies:
+      vite: 5.4.21(@types/node@22.20.8)(terser@5.51.4)
+
   '@vitest/mocker@2.1.9(vite@5.4.21(@types/node@26.6.12)(terser@5.51.4))':
     dependencies:
       '@vitest/spy': 2.1.9
@@ -4651,6 +4667,8 @@ snapshots:
   fdir@6.5.0(picomatch@4.0.7):
     optionalDependencies:
       picomatch: 4.0.7
+
+  feiertagejs@1.5.1: {}
 
   fflate@0.8.4: {}
 
@@ -5837,7 +5855,7 @@ snapshots:
   vitest@2.1.9(@types/node@22.20.8)(terser@5.51.4):
     dependencies:
       '@vitest/expect': 2.1.9
-      '@vitest/mocker': 2.1.9(vite@5.4.21(@types/node@26.6.12)(terser@5.51.4))
+      '@vitest/mocker': 2.1.9(vite@5.4.21(@types/node@22.20.8)(terser@5.51.4))
       '@vitest/pretty-format': 2.1.9
       '@vitest/runner': 2.1.9
       '@vitest/snapshot': 2.1.9
