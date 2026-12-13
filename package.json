@@ -1,7 +1,7 @@
 {
   "name": "arbeitszeit",
   "private": true,
-  "packageManager": "pnpm@'10.34.10'",
+  "packageManager": "pnpm@10.34.10",
   "scripts": {
     "dev": "turbo dev",
     "build": "turbo build",
