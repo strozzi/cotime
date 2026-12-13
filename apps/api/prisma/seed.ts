@@ -4,16 +4,16 @@ const prisma = new PrismaClient();
 
 export const DEFAULT_EMPLOYEE_TYPES = [
   {
-    name: "Vollzeit",
-    weekly_hours: 40,
+    name: "Vollzeit MFA",
+    weekly_hours: 38.5,
     monthly_earnings_cap: null,
     is_minor: false,
     berufsschule_credit: false,
-    notdienst_eligible: true,
+    notdienst_eligible: false,
   },
   {
     name: "Teilzeit",
-    weekly_hours: 20,
+    weekly_hours: 25,
     monthly_earnings_cap: null,
     is_minor: false,
     berufsschule_credit: false,
@@ -22,26 +22,26 @@ export const DEFAULT_EMPLOYEE_TYPES = [
   {
     name: "Minijob",
     weekly_hours: 10,
-    monthly_earnings_cap: 603,
+    monthly_earnings_cap: 556,
     is_minor: false,
     berufsschule_credit: false,
     notdienst_eligible: false,
   },
   {
-    name: "Auszubildende",
-    weekly_hours: 40,
-    monthly_earnings_cap: null,
-    is_minor: false,
-    berufsschule_credit: true,
-    notdienst_eligible: false,
-  },
-  {
-    name: "Auszubildende (minderjährig)",
+    name: "Azubi <18y",
     weekly_hours: 40,
     monthly_earnings_cap: null,
     is_minor: true,
     berufsschule_credit: true,
     notdienst_eligible: false,
+  },
+  {
+    name: "Angestellter Arzt",
+    weekly_hours: 40,
+    monthly_earnings_cap: null,
+    is_minor: false,
+    berufsschule_credit: false,
+    notdienst_eligible: true,
   },
 ] as const;
 
