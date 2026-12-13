@@ -9,11 +9,12 @@
     "build": "tsc -p .",
     "typecheck": "tsc -p . --noEmit",
     "lint": "eslint .",
-    "test": "vitest run --passWithNoTests"
+    "test": "vitest run --passWithNoTests --coverage"
   },
   "devDependencies": {
     "eslint": "^10.17.0",
     "typescript": "^5.6.0",
-    "vitest": "^2.1.9"
+    "vitest": "^2.1.9",
+    "@vitest/coverage-v8": "^2.1.9"
   }
 }
