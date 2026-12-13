@@ -1,6 +1,19 @@
 {
-  "name": "@arbeitszeit/compliance", "version": "0.0.0", "private": true, "type": "module",
-  "main": "dist/index.js", "types": "dist/index.d.ts",
-  "scripts": { "build": "tsc -p .", "typecheck": "tsc -p . --noEmit", "lint": "echo lint", "test": "echo no tests yet" },
-  "devDependencies": { "typescript": "^5.6.0" }
+  "name": "@arbeitszeit/compliance",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p .",
+    "typecheck": "tsc -p . --noEmit",
+    "lint": "eslint .",
+    "test": "vitest run --passWithNoTests"
+  },
+  "devDependencies": {
+    "eslint": "^10.17.0",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.9"
+  }
 }

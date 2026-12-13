@@ -6,8 +6,8 @@
     "dev": "nest start --watch",
     "build": "nest build",
     "typecheck": "tsc --noEmit",
-    "lint": "echo lint",
-    "test": "echo no tests yet",
+    "lint": "eslint .",
+    "test": "vitest run --passWithNoTests",
     "prisma:generate": "prisma generate"
   },
   "dependencies": {
@@ -21,7 +21,9 @@
   "devDependencies": {
     "@nestjs/cli": "^10.4.0",
     "@types/node": "^22",
+    "eslint": "^10.17.0",
     "prisma": "^5.22.0",
-    "typescript": "^5.6.0"
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.9"
   }
 }

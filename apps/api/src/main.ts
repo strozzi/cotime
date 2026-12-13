@@ -3,7 +3,11 @@ import { NestFactory } from "@nestjs/core";
 import { Module, Controller, Get } from "@nestjs/common";
 
 @Controller("health")
-class HealthController { @Get() get() { return { status: "ok" }; } }
+class HealthController {
+  @Get() get() {
+    return { status: "ok" };
+  }
+}
 
 @Module({ controllers: [HealthController] })
 class AppModule {}
