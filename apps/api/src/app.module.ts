@@ -14,6 +14,8 @@ import {
   EmployeeTypesController,
   PracticeController,
 } from "./settings/practice-settings.controller";
+import { TimeTrackingController } from "./time-tracking/time-tracking.controller";
+import { TimeTrackingService } from "./time-tracking/time-tracking.service";
 
 @Module({
   imports: [ConfigModule, PrismaModule],
@@ -22,11 +24,13 @@ import {
     AuthController,
     PracticeController,
     EmployeeTypesController,
+    TimeTrackingController,
     AuditController,
     EmployeesController,
   ],
   providers: [
     AuditLogService,
+    TimeTrackingService,
     { provide: APP_GUARD, useClass: JwtAuthGuard },
     { provide: APP_GUARD, useClass: RolesGuard },
     { provide: APP_PIPE, useClass: GlobalValidationPipe },
