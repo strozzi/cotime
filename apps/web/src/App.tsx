@@ -11,6 +11,7 @@ import {
 } from "@/lib/api";
 import { formatBerlinTime } from "@/lib/utils";
 import { EmployeeTypesPage } from "@/pages/EmployeeTypesPage";
+import { TimeTrackingPage } from "@/pages/TimeTrackingPage";
 
 function AuditLogPage({ currentUser }: { currentUser: DemoUserDto | null }) {
   const [logs, setLogs] = useState<AuditLogDto[]>([]);
@@ -119,15 +120,8 @@ export function App() {
           </div>
         )}
         <Routes>
-          <Route path="/" element={<Navigate to="/settings/employee-types" replace />} />
-          <Route
-            path="/time-tracking"
-            element={
-              <div className="rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-600 shadow-sm">
-                Time Tracking UI will be wired in T-009.
-              </div>
-            }
-          />
+          <Route path="/" element={<Navigate to="/time-tracking" replace />} />
+          <Route path="/time-tracking" element={<TimeTrackingPage currentUser={currentUser} />} />
           <Route
             path="/settings/employee-types"
             element={
@@ -135,7 +129,7 @@ export function App() {
             }
           />
           <Route path="/audit" element={<AuditLogPage currentUser={currentUser} />} />
-          <Route path="*" element={<Navigate to="/settings/employee-types" replace />} />
+          <Route path="*" element={<Navigate to="/time-tracking" replace />} />
         </Routes>
       </AppShell>
     </BrowserRouter>
