@@ -78,19 +78,7 @@ jobs:
     runs-on: ubuntu-latest
     environment: production
     steps:
-      - name: Verify VPS SSH secrets are configured
-        env:
-          VPS_HOST: ${{ secrets.VPS_HOST }}
-          VPS_USER: ${{ secrets.VPS_USER }}
-          VPS_SSH_KEY: ${{ secrets.VPS_SSH_KEY }}
-        run: |
-          if [[ -z "${VPS_HOST}" || -z "${VPS_USER}" || -z "${VPS_SSH_KEY}" ]]; then
-            echo "::notice::VPS_HOST / VPS_USER / VPS_SSH_KEY secrets not yet configured — skipping SSH deploy."
-            exit 0
-          fi
-
       - name: Pull images and restart production stack via SSH
-        if: secrets.VPS_HOST != '' && secrets.VPS_USER != '' && secrets.VPS_SSH_KEY != ''
         env:
           VPS_HOST: ${{ secrets.VPS_HOST }}
           VPS_USER: ${{ secrets.VPS_USER }}
@@ -100,6 +88,11 @@ jobs:
           GHCR_ACTOR: ${{ github.actor }}
           GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          if [[ -z "${VPS_HOST}" || -z "${VPS_USER}" || -z "${VPS_SSH_KEY}" ]]; then
+            echo "::notice::VPS_HOST / VPS_USER / VPS_SSH_KEY secrets not yet configured — skipping SSH deploy."
+            exit 0
+          fi
+
           install -m 0700 -d ~/.ssh
           printf '%s\n' "${VPS_SSH_KEY}" > ~/.ssh/deploy_key
           chmod 0600 ~/.ssh/deploy_key
