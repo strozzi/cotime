@@ -58,19 +58,30 @@ builder.Services.AddCors(options =>
 
 // Keycloak OAuth 2.1 / OIDC JWT Bearer authentication
 var authority = builder.Configuration["Auth:Authority"] ?? "http://localhost:8081/realms/arbeitszeit";
+var metadataAddress = builder.Configuration["Auth:MetadataAddress"];
 var audience = builder.Configuration["Auth:Audience"] ?? "arbeitszeit-api";
 var requireHttps = builder.Configuration.GetValue("Auth:RequireHttpsMetadata", true);
+var validIssuers = builder.Configuration.GetSection("Auth:ValidIssuers").Get<string[]>();
+if (validIssuers is null or { Length: 0 })
+{
+    validIssuers = builder.Configuration["Auth:ValidIssuers"]?
+        .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+}
 
 builder.Services
     .AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
+        options.MapInboundClaims = false;
         options.Authority = authority;
+        if (!string.IsNullOrWhiteSpace(metadataAddress))
+            options.MetadataAddress = metadataAddress;
         options.Audience = audience;
         options.RequireHttpsMetadata = requireHttps;
         options.TokenValidationParameters = new TokenValidationParameters
         {
             ValidateIssuer = true,
+            ValidIssuers = validIssuers is { Length: > 0 } ? validIssuers : [authority],
             ValidateAudience = true,
             ValidateLifetime = true,
             RoleClaimType = "role",

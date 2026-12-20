@@ -45,7 +45,7 @@ Project: **ArbeitsZeit** (Source of truth for v1 scope & German legal rules: `do
 - [x] **EF Core 9 Schema Mapping Strategy (`BE-002`):** Mapped EF Core 9 explicitly to canonical `snake_case` tables/columns/views in `database/001_create_schema.sql` without overwriting RLS policies or triggers.
 - [ ] **Strict OpenAPI 3.1 Pipeline (`FE-002`):** `/openapi/v1.json` is live in `.NET 9` (`BE-002`); next step is generating typed frontend clients via `openapi-typescript` + `openapi-fetch`.
 - [ ] **Zero External Sources in Frontend (`FE-001`):** Audit `apps/web/` to ensure Tailwind CSS is compiled locally and `Plus Jakarta Sans` is self-hosted via `@fontsource/plus-jakarta-sans` (no external CDNs, Google Fonts, scripts, or trackers).
-- [ ] **Backend Docker & Reverse Proxy Wiring (`BE-007`):** `keycloak` is wired in Compose; next step is containerizing `apps/api` (`Dockerfile`) and wiring `/api/*` → `api:5000` in `deploy/Caddyfile`.
+- [x] **Backend Docker & Reverse Proxy Wiring (`BE-007`):** Containerized `apps/api` (`Dockerfile`), wired `api` + `keycloak` in `docker-compose.yml` / `docker-compose.prod.yml`, and enabled `/api/*` → `api:5000` in `deploy/Caddyfile`.
 - [ ] **Production VPS Hardening & Backups (`INFRA-002`, `INFRA-003`, `INFRA-004`):** Provision German/EU Ubuntu 24.04 VPS, configure daily encrypted `pg_dump` backups to EU storage, and add GitHub Actions CI running build + Docker + `verify_rls_and_immutability.sql`.
 
 

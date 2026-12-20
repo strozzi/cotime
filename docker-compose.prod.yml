@@ -32,6 +32,18 @@ services:
       KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?Set KEYCLOAK_ADMIN_PASSWORD in .env}
       KC_HEALTH_ENABLED: "true"
 
+  api:
+    ports: !reset []
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      ConnectionStrings__ArbeitsZeit: Host=postgres;Port=5432;Database=${POSTGRES_DB:-arbeitszeit};Username=${APP_DB_USER:-arbeitszeit_svc};Password=${APP_DB_PASSWORD:?Set APP_DB_PASSWORD in .env}
+      Auth__Authority: https://${AUTH_DOMAIN:-auth.arbeitszeit.de}/realms/arbeitszeit
+      Auth__Audience: arbeitszeit-api
+      Auth__RequireHttpsMetadata: "true"
+      Auth__ValidIssuers: https://${AUTH_DOMAIN:-auth.arbeitszeit.de}/realms/arbeitszeit
+      FRONTEND_ORIGIN: https://${APP_DOMAIN:-app.arbeitszeit.de}
+      TZ: UTC
+
   web:
     ports: !reset []
 

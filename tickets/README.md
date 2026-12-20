@@ -41,7 +41,7 @@ Each section has three status lanes:
 - **BE-004** *(Done)* — v1 Core REST APIs (Employees A1, Schedules A2, Vacation A3, eAU A4)
 - **BE-005** *(Done)* — DSGVO Self-Service APIs (AVV PDF, Art. 15 export, Art. 17 erasure, Audit Log)
 - **BE-006** *(Done)* — Keycloak EU container, realm export & isolated `keycloak` database + demo seed
-- **BE-007** — `apps/api` Dockerfile, Docker Compose wiring & Caddy `/api/*` routing
+- **BE-007** *(Done)* — `apps/api` Dockerfile, Docker Compose wiring & Caddy `/api/*` routing
 
 ### Infrastructure & Deployment (`tickets/infra/`)
 - **INFRA-001** *(Done)* — Local Docker Compose stack (OrbStack / Docker + Postgres 16 + Web)

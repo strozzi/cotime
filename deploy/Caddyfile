@@ -14,10 +14,9 @@
         -Server
     }
 
-    # Uncomment once the decoupled backend API container (`api:5000`) is live:
-    # handle /api/* {
-    #     reverse_proxy api:5000
-    # }
+    handle /api/* {
+        reverse_proxy api:5000
+    }
 
     handle {
         reverse_proxy web:8080
