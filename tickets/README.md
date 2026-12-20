@@ -19,11 +19,11 @@ Each section has three status lanes:
 ## Current Backlog Overview (v1 Scope: A1–A4 + D1–D4)
 
 ### Database (`tickets/database/`)
-- **DB-001** — Core PostgreSQL 16+ schema, constraints & UTC/tenant conventions
-- **DB-002** — Multi-tenant Row-Level Security (RLS) & least-privilege `arbeitszeit_app` role
-- **DB-003** — Immutable `audit_logs` & DSGVO Art. 15/17 (`gdpr_requests`) support
-- **DB-004** — NRW 11 statutory holidays, default employee types & shift templates seed
-- **DB-005** — `v_employee_leave_balance` view & automated RLS/immutability verification suite
+- **DB-001** *(Done)* — Core PostgreSQL 16+ schema, constraints & UTC/tenant conventions
+- **DB-002** *(Done)* — Multi-tenant Row-Level Security (RLS) & least-privilege `arbeitszeit_app` role
+- **DB-003** *(Done)* — Immutable `audit_logs` & DSGVO Art. 15/17 (`gdpr_requests`) support
+- **DB-004** *(Done)* — NRW 11 statutory holidays, default employee types & shift templates seed
+- **DB-005** *(Done)* — `v_employee_leave_balance` view & automated RLS/immutability verification suite
 
 ### Frontend (`tickets/frontend/`)
 - **FE-001** — PWA shell, self-hosted `Plus Jakarta Sans` & locked Fresh Botanical tokens
