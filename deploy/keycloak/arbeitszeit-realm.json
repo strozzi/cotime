@@ -1,0 +1,151 @@
+{
+  "realm": "arbeitszeit",
+  "enabled": true,
+  "displayName": "ArbeitsZeit",
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": true,
+  "internationalizationEnabled": true,
+  "supportedLocales": ["de", "en"],
+  "defaultLocale": "de",
+  "webAuthnPolicyRpEntityName": "ArbeitsZeit",
+  "webAuthnPolicyPasswordlessRpEntityName": "ArbeitsZeit",
+  "roles": {
+    "realm": [
+      { "name": "praxisleitung", "description": "Full practice HR, schedule & DSGVO administration" },
+      { "name": "teamleitung", "description": "Weekly schedules & vacation approvals" },
+      { "name": "mitarbeiterin", "description": "Own profile, own requests & team schedule view" }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "arbeitszeit-web",
+      "name": "ArbeitsZeit Frontend PWA",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "protocol": "openid-connect",
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "redirectUris": [
+        "http://localhost:8080/*",
+        "http://localhost:5173/*"
+      ],
+      "webOrigins": [
+        "http://localhost:8080",
+        "http://localhost:5173"
+      ],
+      "protocolMappers": [
+        {
+          "name": "practice_id",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "config": {
+            "user.attribute": "practice_id",
+            "claim.name": "practice_id",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        },
+        {
+          "name": "employee_id",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "config": {
+            "user.attribute": "employee_id",
+            "claim.name": "employee_id",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        },
+        {
+          "name": "role",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "config": {
+            "user.attribute": "practice_role",
+            "claim.name": "role",
+            "jsonType.label": "String",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        },
+        {
+          "name": "audience-arbeitszeit-api",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "arbeitszeit-api",
+            "id.token.claim": "false",
+            "access.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "id": "aaaaaaaa-0000-0000-0000-000000000001",
+      "username": "anna.becker@lindenpark.de",
+      "email": "anna.becker@lindenpark.de",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Anna",
+      "lastName": "Becker",
+      "credentials": [
+        { "type": "password", "value": "DevPass!2026", "temporary": false }
+      ],
+      "realmRoles": ["praxisleitung"],
+      "attributes": {
+        "practice_id": ["11111111-1111-1111-1111-111111111111"],
+        "employee_id": ["22222222-2222-2222-2222-000000000001"],
+        "practice_role": ["praxisleitung"]
+      }
+    },
+    {
+      "id": "aaaaaaaa-0000-0000-0000-000000000002",
+      "username": "laura.meier@lindenpark.de",
+      "email": "laura.meier@lindenpark.de",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Laura",
+      "lastName": "Meier",
+      "credentials": [
+        { "type": "password", "value": "DevPass!2026", "temporary": false }
+      ],
+      "realmRoles": ["teamleitung"],
+      "attributes": {
+        "practice_id": ["11111111-1111-1111-1111-111111111111"],
+        "employee_id": ["22222222-2222-2222-2222-000000000002"],
+        "practice_role": ["teamleitung"]
+      }
+    },
+    {
+      "id": "aaaaaaaa-0000-0000-0000-000000000003",
+      "username": "sophie.schulz@lindenpark.de",
+      "email": "sophie.schulz@lindenpark.de",
+      "emailVerified": true,
+      "enabled": true,
+      "firstName": "Sophie",
+      "lastName": "Schulz",
+      "credentials": [
+        { "type": "password", "value": "DevPass!2026", "temporary": false }
+      ],
+      "realmRoles": ["mitarbeiterin"],
+      "attributes": {
+        "practice_id": ["11111111-1111-1111-1111-111111111111"],
+        "employee_id": ["22222222-2222-2222-2222-000000000003"],
+        "practice_role": ["mitarbeiterin"]
+      }
+    }
+  ]
+}

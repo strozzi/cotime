@@ -40,12 +40,12 @@ Project: **ArbeitsZeit** (Source of truth for v1 scope & German legal rules: `do
 - **Locked Target Architecture:** Decoupled Frontend PWA (`apps/web`, local Tailwind, zero external sources) ↔ **.NET 9** Backend API (`apps/api`, `Npgsql`/EF Core 9) communicating exclusively over **HTTPS + OpenAPI 3.1** (`/openapi/v1.json` + generated TS client), with **Keycloak** (self-hosted EU Docker container, OAuth 2.1/OIDC, Passkeys + 2FA) and **PostgreSQL 16+ Row-Level Security (RLS)**. Local dev via Docker/OrbStack; production on a dedicated German/EU VPS.
 
 ## Open Points & Next Steps (TODOs)
-- [ ] **Separate PostgreSQL DB for Keycloak (`BE-006`):** Provision a dedicated `keycloak` database (and role) inside the Postgres container so Keycloak tables stay strictly separated from the RLS-enforced `arbeitszeit` database.
-- [ ] **Demo Employees / Shifts / Leave Seed (`BE-006` / `DB-004`):** `database/002_seed_nrw_dev.sql` currently seeds only the practice (`Praxis am Lindenpark`), 5 employee types, 4 shift templates, and 26 NRW holiday entries (2026–2027). Add demo employees linked via `external_auth_sub`, sample shifts, and leave requests once Keycloak dev test users exist.
-- [ ] **EF Core 9 Schema Mapping Strategy (`BE-002`):** Canonical schema ownership lives in `database/001_create_schema.sql`. Map EF Core 9 entities explicitly to the existing `snake_case` tables/columns/views — do **not** let EF Core drop/overwrite RLS policies or triggers.
-- [ ] **Strict OpenAPI 3.1 Pipeline (`BE-002` / `FE-002`):** Export `/openapi/v1.json` from `.NET 9` (`Microsoft.AspNetCore.OpenApi`) and generate typed frontend clients via `openapi-typescript` + `openapi-fetch`.
+- [x] **Separate PostgreSQL DB for Keycloak (`BE-006`):** Provisioned dedicated `keycloak` database + `keycloak_svc` role (`database/000_create_keycloak_db.sh`); `arbeitszeit_svc` has zero access.
+- [x] **Demo Employees / Shifts / Leave Seed (`BE-006`):** Added idempotent `database/004_seed_demo_employees_dev.sql` linking 3 demo employees (`anna.becker`, `laura.meier`, `sophie.schulz`) via `external_auth_sub`.
+- [x] **EF Core 9 Schema Mapping Strategy (`BE-002`):** Mapped EF Core 9 explicitly to canonical `snake_case` tables/columns/views in `database/001_create_schema.sql` without overwriting RLS policies or triggers.
+- [ ] **Strict OpenAPI 3.1 Pipeline (`FE-002`):** `/openapi/v1.json` is live in `.NET 9` (`BE-002`); next step is generating typed frontend clients via `openapi-typescript` + `openapi-fetch`.
 - [ ] **Zero External Sources in Frontend (`FE-001`):** Audit `apps/web/` to ensure Tailwind CSS is compiled locally and `Plus Jakarta Sans` is self-hosted via `@fontsource/plus-jakarta-sans` (no external CDNs, Google Fonts, scripts, or trackers).
-- [ ] **Backend Docker & Reverse Proxy Wiring (`BE-007`):** Uncomment and wire `api` (and `keycloak`) in `docker-compose.yml`, `docker-compose.prod.yml`, and `deploy/Caddyfile` (`/api/*` → `api:5000`).
+- [ ] **Backend Docker & Reverse Proxy Wiring (`BE-007`):** `keycloak` is wired in Compose; next step is containerizing `apps/api` (`Dockerfile`) and wiring `/api/*` → `api:5000` in `deploy/Caddyfile`.
 - [ ] **Production VPS Hardening & Backups (`INFRA-002`, `INFRA-003`, `INFRA-004`):** Provision German/EU Ubuntu 24.04 VPS, configure daily encrypted `pg_dump` backups to EU storage, and add GitHub Actions CI running build + Docker + `verify_rls_and_immutability.sql`.
 
 
