@@ -45,6 +45,6 @@ Each section has three status lanes:
 
 ### Infrastructure & Deployment (`tickets/infra/`)
 - **INFRA-001** *(Done)* — Local Docker Compose stack (OrbStack / Docker + Postgres 16 + Web)
-- **INFRA-002** — Dedicated German/EU VPS production deployment (Caddy TLS 1.3)
-- **INFRA-003** — Automated encrypted PostgreSQL backups & restore drill (DSGVO Art. 32)
-- **INFRA-004** — CI/CD container build & VPS deployment pipeline
+- **INFRA-002** *(Done — live VPS/DNS manual)* — Dedicated German/EU VPS production deployment (Caddy TLS 1.3 + `deploy/vps-init.sh`)
+- **INFRA-003** *(Done)* — Automated encrypted PostgreSQL backups (`deploy/backup-postgres.sh`) & verified restore drill (`deploy/restore-drill.sh`)
+- **INFRA-004** *(Done)* — GitHub Actions CI/CD (`.github/workflows/ci.yml` & `release.yml`)

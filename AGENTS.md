@@ -5,7 +5,8 @@ Project: **ArbeitsZeit** (Source of truth for v1 scope & German legal rules: `do
 - `apps/web` — Decoupled Frontend PWA (React / Vite / local Tailwind CSS, self-hosted fonts, **zero external sources**, locked Fresh Botanical design system, containerized via `apps/web/Dockerfile`).
 - `apps/api` — Decoupled **.NET 9** Backend API (ASP.NET Core Web API + `Npgsql` / EF Core 9 + native **OpenAPI 3.1** `/openapi/v1.json` + pure `ArbeitsZeit.Compliance` domain library; to be scaffolded in `BE-002`).
 - `database/` — Canonical PostgreSQL 16+ creation script (`001_create_schema.sql`), NRW dev seed (`002_seed_nrw_dev.sql`), RLS app login init (`003_create_app_login.sh`), and RLS/immutability verification (`verify_rls_and_immutability.sql`).
-- `deploy/` — Production VPS Caddyfile (TLS 1.3) and OrbStack/VPS deployment guide (`deploy/README.md`).
+- `deploy/` — Production VPS Caddyfile (TLS 1.3 for `APP_DOMAIN` & `AUTH_DOMAIN`), Ubuntu 24.04 hardening script (`deploy/vps-init.sh`), encrypted backup & restore drill (`deploy/backup-postgres.sh`, `deploy/restore-drill.sh`), and OrbStack/VPS guide (`deploy/README.md`).
+- `.github/workflows/` — CI (`ci.yml`: `.NET 9` tests, PostgreSQL 16 RLS check, web build, Docker builds) and Release/VPS deploy (`release.yml`: GHCR `linux/amd64` + SSH deploy).
 - `docker-compose.yml` & `docker-compose.prod.yml` — Local Docker/OrbStack development stack and dedicated VPS production override.
 - `docs/architecture/` — v1 Feature Set, UI Blueprint, Database & OpenAPI 3.1 Contract, Tech Stack/Auth Options, HTML5 & PWA Plan.
 - `docs/design/` — Locked Fresh Botanical Clinical-Spa tokens, design system, mockups, and visual dossier.
@@ -46,7 +47,7 @@ Project: **ArbeitsZeit** (Source of truth for v1 scope & German legal rules: `do
 - [ ] **Strict OpenAPI 3.1 Pipeline (`FE-002`):** `/openapi/v1.json` is live in `.NET 9` (`BE-002`); next step is generating typed frontend clients via `openapi-typescript` + `openapi-fetch`.
 - [x] **Zero External Sources in Frontend (`FE-001`):** Removed Google Fonts links, self-hosted `Plus Jakarta Sans` via `@fontsource/plus-jakarta-sans`, verified local Tailwind CSS, and added Workbox PWA (`NetworkOnly` for `/api/*`).
 - [x] **Backend Docker & Reverse Proxy Wiring (`BE-007`):** Containerized `apps/api` (`Dockerfile`), wired `api` + `keycloak` in `docker-compose.yml` / `docker-compose.prod.yml`, and enabled `/api/*` → `api:5000` in `deploy/Caddyfile`.
-- [ ] **Production VPS Hardening & Backups (`INFRA-002`, `INFRA-003`, `INFRA-004`):** Provision German/EU Ubuntu 24.04 VPS, configure daily encrypted `pg_dump` backups to EU storage, and add GitHub Actions CI running build + Docker + `verify_rls_and_immutability.sql`.
+- [x] **Production VPS Hardening, Encrypted Backups & CI/CD (`INFRA-002`, `INFRA-003`, `INFRA-004`):** Wired TLS 1.3 Caddyfile (`APP_DOMAIN` + `AUTH_DOMAIN`), added Ubuntu 24.04 `deploy/vps-init.sh`, verified encrypted backup & restore drill (`deploy/backup-postgres.sh`, `deploy/restore-drill.sh`), and added GitHub Actions CI/CD (`.github/workflows/ci.yml`, `release.yml`). *(Remaining manual step when ready to go live: run `vps-init.sh` on a German/EU VPS & point DNS records.)*
 
 
 

@@ -1,0 +1,151 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (.NET 9 Build & Tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 9
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "9.0.x"
+
+      - name: Restore dependencies
+        run: dotnet restore apps/api/ArbeitsZeit.sln
+
+      - name: Build (Release)
+        run: dotnet build apps/api/ArbeitsZeit.sln --no-restore --configuration Release
+
+      - name: Run Compliance & Integration Tests
+        run: dotnet test apps/api/ArbeitsZeit.sln --no-build --configuration Release --verbosity normal
+
+  database:
+    name: Database (PostgreSQL 16 RLS & Audit Verification)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: arbeitszeit
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci_postgres_password
+          TZ: UTC
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres -d arbeitszeit"
+          --health-interval=5s
+          --health-timeout=3s
+          --health-retries=10
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: ci_postgres_password
+      POSTGRES_DB: arbeitszeit
+      POSTGRES_USER: postgres
+      APP_DB_USER: arbeitszeit_svc
+      APP_DB_PASSWORD: ci_app_password
+      KEYCLOAK_DB: keycloak
+      KEYCLOAK_DB_USER: keycloak_svc
+      KEYCLOAK_DB_PASSWORD: ci_keycloak_password
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install postgresql-client
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client
+
+      - name: Apply canonical schema, seeds & roles
+        run: |
+          bash database/000_create_keycloak_db.sh
+          psql -d arbeitszeit -v ON_ERROR_STOP=1 -f database/001_create_schema.sql
+          psql -d arbeitszeit -v ON_ERROR_STOP=1 -f database/002_seed_nrw_dev.sql
+          bash database/003_create_app_login.sh
+          psql -d arbeitszeit -v ON_ERROR_STOP=1 -f database/004_seed_demo_employees_dev.sql
+
+      - name: Verify PostgreSQL RLS & audit_logs immutability
+        run: psql -d arbeitszeit -v ON_ERROR_STOP=1 -f database/verify_rls_and_immutability.sql
+
+  frontend:
+    name: Frontend (Typecheck & PWA Build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "pnpm"
+
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Typecheck @arbeitszeit/web
+        run: pnpm --filter @arbeitszeit/web typecheck
+
+      - name: Build @arbeitszeit/web
+        run: pnpm --filter @arbeitszeit/web build
+
+  docker:
+    name: Docker & Deploy Scripts Validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate deploy shell scripts syntax
+        run: |
+          bash -n deploy/vps-init.sh
+          bash -n deploy/backup-postgres.sh
+          bash -n deploy/restore-drill.sh
+
+      - name: Validate Docker Compose (dev & prod)
+        env:
+          APP_DOMAIN: app.arbeitszeit.de
+          AUTH_DOMAIN: auth.arbeitszeit.de
+          APP_DB_PASSWORD: ci_app_password
+          KEYCLOAK_DB_PASSWORD: ci_kc_password
+          KEYCLOAK_ADMIN: admin
+          KEYCLOAK_ADMIN_PASSWORD: ci_kc_admin_password
+        run: |
+          docker compose config --quiet
+          docker compose -f docker-compose.yml -f docker-compose.prod.yml config --quiet
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build web container image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/web/Dockerfile
+          push: false
+          cache-from: type=gha,scope=web
+          cache-to: type=gha,mode=max,scope=web
+
+      - name: Build api container image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: apps/api/Dockerfile
+          push: false
+          cache-from: type=gha,scope=api
+          cache-to: type=gha,mode=max,scope=api
