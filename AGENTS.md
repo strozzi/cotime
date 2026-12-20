@@ -25,8 +25,8 @@ Project: **ArbeitsZeit** (Source of truth for v1 scope & German legal rules: `do
 - Always keep this `AGENTS.md` file updated whenever project architecture, scope, design tokens, or workflow decisions change.
 
 ## User Local Workspace & Sync
-- User's local macOS repository folder: `/Users/jerry/DEV/github/rbeitszeit` (remote repo: `strozzi/cotime`).
-- When giving local pull/open commands for macOS, always target `/Users/jerry/DEV/github/rbeitszeit`.
+- User's local macOS repository folder: `/Users/jerry/DEV/github/arbeitszeit` (remote repo: `strozzi/cotime`).
+- When giving local pull/open commands for macOS, always target `/Users/jerry/DEV/github/arbeitszeit`.
 
 ## Approved Design & v1 Architecture (see `docs/architecture/01–05` & `docs/design/`)
 - **Locked Design System:** Fresh Botanical Clinical-Spa (`docs/design/tokens.json`, `docs/design/DESIGN_SYSTEM.md`, `docs/design/ArbeitsZeit_Visual_Dossier.html`) — Porcelain `#F7F9F7`, Pure White `#FFFFFF`, Eucalyptus Sage `#3A6B5C` / `#E8F2EE`, Warm Peach `#E8927C` / `#FDEEE8`, Pine Charcoal `#1F2D28`, everyday German (`de-DE`), mobile-first PWA.
