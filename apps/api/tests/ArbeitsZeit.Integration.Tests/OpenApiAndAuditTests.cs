@@ -50,7 +50,11 @@ public sealed class OpenApiAndAuditTests(WebApplicationFactory<Program> factory)
             "/api/v1/employees/{id}/leave-entitlement",
             "/api/v1/leave-requests",
             "/api/v1/leave-requests/{id}/decision",
-            "/api/v1/absences/eau"
+            "/api/v1/absences/eau",
+            "/api/v1/gdpr/avv",
+            "/api/v1/gdpr/employees/{id}/export",
+            "/api/v1/gdpr/employees/{id}/erase",
+            "/api/v1/audit-logs"
         ];
         foreach (var path in expected)
         {
@@ -65,6 +69,16 @@ public sealed class OpenApiAndAuditTests(WebApplicationFactory<Program> factory)
             if (!string.IsNullOrWhiteSpace(dir)) Directory.CreateDirectory(dir);
             await File.WriteAllTextAsync(exportPath, json);
         }
+    }
+
+    [Fact]
+    public async Task DsgvoEndpoints_RejectUnauthenticatedRequests()
+    {
+        var client = factory.CreateClient();
+        var avv = await client.GetAsync("/api/v1/gdpr/avv");
+        var logs = await client.GetAsync("/api/v1/audit-logs");
+        Assert.Equal(System.Net.HttpStatusCode.Unauthorized, avv.StatusCode);
+        Assert.Equal(System.Net.HttpStatusCode.Unauthorized, logs.StatusCode);
     }
 
     [Fact]

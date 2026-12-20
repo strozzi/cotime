@@ -157,6 +157,7 @@ app.MapGet("/health/ready", async (ArbeitsZeitDbContext db, CancellationToken ct
 // Versioned /api/v1 group
 var v1 = app.MapGroup("/api/v1");
 v1.MapCoreV1Endpoints();
+v1.MapGdprV1Endpoints();
 
 app.Run();
 
