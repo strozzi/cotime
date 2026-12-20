@@ -2,14 +2,18 @@
 Project: **ArbeitsZeit** (Source of truth for v1 scope & German legal rules: `docs/architecture/01_FEATURE_SET_AND_ROADMAP.md`).
 
 ## Layout
-- `apps/web` — Decoupled Frontend PWA (React / Vite / Tailwind, locked Fresh Botanical design system).
-- `database/` — Canonical PostgreSQL 16+ creation script (`001_create_schema.sql`), NRW dev seed (`002_seed_nrw_dev.sql`), and RLS/immutability verification (`verify_rls_and_immutability.sql`).
+- `apps/web` — Decoupled Frontend PWA (React / Vite / Tailwind, locked Fresh Botanical design system, containerized via `apps/web/Dockerfile`).
+- `database/` — Canonical PostgreSQL 16+ creation script (`001_create_schema.sql`), NRW dev seed (`002_seed_nrw_dev.sql`), RLS app login init (`003_create_app_login.sh`), and RLS/immutability verification (`verify_rls_and_immutability.sql`).
+- `deploy/` — Production VPS Caddyfile (TLS 1.3) and OrbStack/VPS deployment guide (`deploy/README.md`).
+- `docker-compose.yml` & `docker-compose.prod.yml` — Local Docker/OrbStack development stack and dedicated VPS production override.
 - `docs/architecture/` — v1 Feature Set, UI Blueprint, Database & OpenAPI 3.1 Contract, Tech Stack/Auth Options, HTML5 & PWA Plan.
 - `docs/design/` — Locked Fresh Botanical Clinical-Spa tokens, design system, mockups, and visual dossier.
-- `tickets/` — Strictly divided by section (`tickets/database/`, `tickets/frontend/`, `tickets/backend/`; more sections may be added later). Each section uses `backlog/` → `in-progress/` → `done/`. One ticket per PR.
+- `tickets/` — Strictly divided by section (`tickets/database/`, `tickets/frontend/`, `tickets/backend/`, `tickets/infra/`; more sections may be added later). Each section uses `backlog/` → `in-progress/` → `done/`. One ticket per PR.
 - Backend service — **Tech stack under review** (see `docs/architecture/04_TECH_STACK_AND_AUTH_OPTIONS.md` and `tickets/backend/backlog/BE-001.md`).
 
 ## Commands
+- Local Docker stack (OrbStack / Docker): `docker compose up -d --build` (Web: `http://localhost:8080`, Postgres: `localhost:5432`).
+- Production VPS stack: `docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build`.
 - Frontend workspace: `pnpm install`, `pnpm dev`, `pnpm build`, `pnpm lint`, `pnpm test`, `pnpm typecheck` (via turbo).
 - Database scripts: `psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f database/001_create_schema.sql` (and `002_seed_nrw_dev.sql`, `verify_rls_and_immutability.sql`).
 

@@ -1,0 +1,12 @@
+.git
+.github
+node_modules
+**/node_modules
+**/dist
+.env
+.env.*
+!.env.example
+docs/design/mockups
+tickets
+*.log
+.DS_Store

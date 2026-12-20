@@ -1,0 +1,83 @@
+# =============================================================================
+# ArbeitsZeit — Local Development Docker Compose (macOS OrbStack / Linux Docker)
+# =============================================================================
+# Usage:
+#   cp .env.example .env
+#   docker compose up -d --build
+#
+# Access:
+#   - Frontend PWA:  http://localhost:8080  (or ${WEB_PORT})
+#   - PostgreSQL 16: localhost:5432         (DB: arbeitszeit, App role: arbeitszeit_svc)
+# =============================================================================
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: arbeitszeit-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-arbeitszeit}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dev_postgres_password}
+      APP_DB_USER: ${APP_DB_USER:-arbeitszeit_svc}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:-dev_app_password}
+      TZ: UTC
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/001_create_schema.sql:/docker-entrypoint-initdb.d/01_create_schema.sql:ro
+      - ./database/002_seed_nrw_dev.sql:/docker-entrypoint-initdb.d/02_seed_nrw_dev.sql:ro
+      - ./database/003_create_app_login.sh:/docker-entrypoint-initdb.d/03_create_app_login.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-arbeitszeit}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    networks:
+      - arbeitszeit_internal
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    image: arbeitszeit-web:local
+    container_name: arbeitszeit-web
+    restart: unless-stopped
+    ports:
+      - "${WEB_PORT:-8080}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - arbeitszeit_internal
+
+  # ---------------------------------------------------------------------------
+  # Backend API Service (Pending BE-001 stack sign-off)
+  # Once finalized, uncomment & wire the decoupled OpenAPI 3.1 backend here:
+  #
+  # api:
+  #   build:
+  #     context: .
+  #     dockerfile: apps/api/Dockerfile
+  #   image: arbeitszeit-api:local
+  #   container_name: arbeitszeit-api
+  #   restart: unless-stopped
+  #   environment:
+  #     DATABASE_URL: postgresql://${APP_DB_USER:-arbeitszeit_svc}:${APP_DB_PASSWORD:-dev_app_password}@postgres:5432/${POSTGRES_DB:-arbeitszeit}
+  #     TZ: UTC
+  #   depends_on:
+  #     postgres:
+  #       condition: service_healthy
+  #   networks:
+  #     - arbeitszeit_internal
+  # ---------------------------------------------------------------------------
+
+volumes:
+  postgres_data:
+    name: arbeitszeit_postgres_data
+
+networks:
+  arbeitszeit_internal:
+    name: arbeitszeit_internal
+    driver: bridge

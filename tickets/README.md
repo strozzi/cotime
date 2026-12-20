@@ -6,9 +6,10 @@ Tickets are **strictly divided by architectural section** (`database/`, `fronten
 
 ```text
 tickets/
-├── database/   (DB-001 .. DB-NNN)   PostgreSQL schema, RLS, seeds, views & DB verification
-├── frontend/   (FE-001 .. FE-NNN)   Decoupled PWA UI, Fresh Botanical tokens & OpenAPI client
-└── backend/    (BE-001 .. BE-NNN)   API contract, compliance engine & auth (stack under review)
+├── database/   (DB-001 .. DB-NNN)     PostgreSQL schema, RLS, seeds, views & DB verification
+├── frontend/   (FE-001 .. FE-NNN)     Decoupled PWA UI, Fresh Botanical tokens & OpenAPI client
+├── backend/    (BE-001 .. BE-NNN)     API contract, compliance engine & auth (stack under review)
+└── infra/      (INFRA-001 .. NNN)     Docker Compose (local OrbStack) & dedicated VPS production
 ```
 
 Each section has three status lanes:
@@ -38,3 +39,9 @@ Each section has three status lanes:
 - **BE-003** — Pure German Compliance Engine (`ArbZG` §3–§5, `JArbSchG`, `BUrIG`, NRW holidays)
 - **BE-004** — v1 Core REST APIs (Employees A1, Schedules A2, Vacation A3, eAU A4)
 - **BE-005** — DSGVO Self-Service APIs (AVV PDF, Art. 15 export, Art. 17 erasure, Audit Log)
+
+### Infrastructure & Deployment (`tickets/infra/`)
+- **INFRA-001** — Local Docker Compose stack (OrbStack / Docker + Postgres 16 + Web)
+- **INFRA-002** — Dedicated German/EU VPS production deployment (Caddy TLS 1.3)
+- **INFRA-003** — Automated encrypted PostgreSQL backups & restore drill (DSGVO Art. 32)
+- **INFRA-004** — CI/CD container build & VPS deployment pipeline
