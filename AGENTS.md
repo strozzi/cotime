@@ -5,8 +5,8 @@ Project: **ArbeitsZeit** (Source of truth for v1 scope & German legal rules: `do
 - `apps/web` — Decoupled Frontend PWA (React / Vite / local Tailwind CSS, self-hosted fonts, **zero external sources**, locked Fresh Botanical design system, containerized via `apps/web/Dockerfile`).
 - `apps/api` — Decoupled **.NET 9** Backend API (ASP.NET Core Web API + `Npgsql` / EF Core 9 + native **OpenAPI 3.1** `/openapi/v1.json` + pure `ArbeitsZeit.Compliance` domain library; to be scaffolded in `BE-002`).
 - `database/` — Canonical PostgreSQL 16+ creation script (`001_create_schema.sql`), NRW dev seed (`002_seed_nrw_dev.sql`), RLS app login init (`003_create_app_login.sh`), and RLS/immutability verification (`verify_rls_and_immutability.sql`).
-- `deploy/` — Production VPS Caddyfile (TLS 1.3 for `APP_DOMAIN` & `AUTH_DOMAIN`), Ubuntu 24.04 hardening script (`deploy/vps-init.sh`), encrypted backup & restore drill (`deploy/backup-postgres.sh`, `deploy/restore-drill.sh`), and OrbStack/VPS guide (`deploy/README.md`).
-- `.github/workflows/` — CI (`ci.yml`: `.NET 9` tests, PostgreSQL 16 RLS check, web build, Docker builds) and Release/VPS deploy (`release.yml`: GHCR `linux/amd64` + SSH deploy).
+- `deploy/` — Production VPS Caddyfile (TLS 1.3 for `APP_DOMAIN` & `AUTH_DOMAIN`), self-contained Raspberry Pi / Dockge home-LAN stack (`deploy/dockge/compose.yaml`), Ubuntu 24.04 hardening script (`deploy/vps-init.sh`), encrypted backup & restore drill (`deploy/backup-postgres.sh`, `deploy/restore-drill.sh`), and deployment guide (`deploy/README.md`).
+- `.github/workflows/` — CI (`ci.yml`: `.NET 9` tests, PostgreSQL 16 RLS check, web build, Docker builds) and Release/VPS deploy (`release.yml`: multi-arch `linux/amd64,linux/arm64` GHCR images for `web`, `api`, `postgres`, `keycloak` + SSH deploy).
 - `docker-compose.yml` & `docker-compose.prod.yml` — Local Docker/OrbStack development stack and dedicated VPS production override.
 - `docs/architecture/` — v1 Feature Set, UI Blueprint, Database & OpenAPI 3.1 Contract, Tech Stack/Auth Options, HTML5 & PWA Plan.
 - `docs/design/` — Locked Fresh Botanical Clinical-Spa tokens, design system, mockups, and visual dossier.

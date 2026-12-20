@@ -2,7 +2,7 @@
   "realm": "arbeitszeit",
   "enabled": true,
   "displayName": "ArbeitsZeit",
-  "sslRequired": "external",
+  "sslRequired": "none",
   "registrationAllowed": false,
   "loginWithEmailAllowed": true,
   "duplicateEmailsAllowed": false,
@@ -33,11 +33,11 @@
       },
       "redirectUris": [
         "http://localhost:8080/*",
-        "http://localhost:5173/*"
+        "http://localhost:5173/*",
+        "http://*:8080/*"
       ],
       "webOrigins": [
-        "http://localhost:8080",
-        "http://localhost:5173"
+        "+"
       ],
       "protocolMappers": [
         {

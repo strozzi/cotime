@@ -1,0 +1,110 @@
+# =============================================================================
+# ArbeitsZeit — Self-Contained Dockge Stack for Raspberry Pi (ARM64 / Home LAN)
+# =============================================================================
+# Paste directly into Dockge (http://<pi-ip>:5001 -> "+ Compose" -> name: arbeitszeit)
+# No git clone or external files needed on the Raspberry Pi!
+#
+# Optional Dockge .env variables (right-hand .env box in Dockge):
+#   PI_HOST=192.168.178.50       # Your Raspberry Pi's LAN IP or hostname (default: raspberrypi.local)
+#   WEB_PORT=8080                # Home LAN port for ArbeitsZeit Web PWA (+ /api/* proxy)
+#   API_PORT=5000                # Direct .NET 9 API & OpenAPI Scalar UI port
+#   KEYCLOAK_PORT=8081           # Keycloak Auth UI port
+# =============================================================================
+
+services:
+  postgres:
+    image: ghcr.io/strozzi/cotime/postgres:latest
+    container_name: arbeitszeit-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-arbeitszeit}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-home_postgres_password}
+      APP_DB_USER: ${APP_DB_USER:-arbeitszeit_svc}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:-home_app_password}
+      KEYCLOAK_DB: ${KEYCLOAK_DB:-keycloak}
+      KEYCLOAK_DB_USER: ${KEYCLOAK_DB_USER:-keycloak_svc}
+      KEYCLOAK_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:-home_keycloak_db_password}
+      TZ: UTC
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-arbeitszeit}"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    networks:
+      - arbeitszeit_lan
+
+  keycloak:
+    image: ghcr.io/strozzi/cotime/keycloak:latest
+    container_name: arbeitszeit-keycloak
+    restart: unless-stopped
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/${KEYCLOAK_DB:-keycloak}
+      KC_DB_USERNAME: ${KEYCLOAK_DB_USER:-keycloak_svc}
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD:-home_keycloak_db_password}
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-home_keycloak_admin}
+      KC_HEALTH_ENABLED: "true"
+      KC_HTTP_ENABLED: "true"
+      JAVA_OPTS_APPEND: "-Xms256m -Xmx512m"
+    ports:
+      - "0.0.0.0:${KEYCLOAK_PORT:-8081}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/9000 && echo -e 'GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && cat <&3 | grep -q 'UP'"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 45s
+    networks:
+      - arbeitszeit_lan
+
+  api:
+    image: ghcr.io/strozzi/cotime/api:latest
+    container_name: arbeitszeit-api
+    restart: unless-stopped
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ConnectionStrings__ArbeitsZeit: Host=postgres;Port=5432;Database=${POSTGRES_DB:-arbeitszeit};Username=${APP_DB_USER:-arbeitszeit_svc};Password=${APP_DB_PASSWORD:-home_app_password}
+      Auth__Authority: http://keycloak:8080/realms/arbeitszeit
+      Auth__Audience: arbeitszeit-api
+      Auth__RequireHttpsMetadata: "false"
+      Auth__ValidIssuers: http://${PI_HOST:-raspberrypi.local}:${KEYCLOAK_PORT:-8081}/realms/arbeitszeit,http://localhost:${KEYCLOAK_PORT:-8081}/realms/arbeitszeit,http://keycloak:8080/realms/arbeitszeit
+      FRONTEND_ORIGIN: http://${PI_HOST:-raspberrypi.local}:${WEB_PORT:-8080},http://localhost:${WEB_PORT:-8080}
+      TZ: UTC
+    ports:
+      - "0.0.0.0:${API_PORT:-5000}:5000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+    networks:
+      - arbeitszeit_lan
+
+  web:
+    image: ghcr.io/strozzi/cotime/web:latest
+    container_name: arbeitszeit-web
+    restart: unless-stopped
+    ports:
+      - "0.0.0.0:${WEB_PORT:-8080}:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - arbeitszeit_lan
+
+volumes:
+  postgres_data:
+    name: arbeitszeit_postgres_data
+
+networks:
+  arbeitszeit_lan:
+    name: arbeitszeit_lan
+    driver: bridge

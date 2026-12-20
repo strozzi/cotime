@@ -1,7 +1,9 @@
 # =============================================================================
-# ArbeitsZeit Backend API (.NET 9) — Multi-Stage Production Dockerfile
+# ArbeitsZeit Backend API (.NET 9) — Multi-Stage Multi-Arch Dockerfile (amd64 + arm64)
 # =============================================================================
-FROM mcr.microsoft.com/dotnet/sdk:9.0 AS build
+# Stage 1 compiles portable framework-dependent MSIL natively on $BUILDPLATFORM
+# (zero QEMU emulation overhead when building linux/arm64 for Raspberry Pi).
+FROM --platform=$BUILDPLATFORM mcr.microsoft.com/dotnet/sdk:9.0-alpine AS build
 WORKDIR /src
 
 # Copy build props & project files first for optimal layer caching
@@ -13,17 +15,19 @@ COPY apps/api/src/ArbeitsZeit.Api/ArbeitsZeit.Api.csproj src/ArbeitsZeit.Api/
 
 RUN dotnet restore src/ArbeitsZeit.Api/ArbeitsZeit.Api.csproj
 
-# Copy source and publish Release build
+# Copy source and publish portable Release build
 COPY apps/api/src ./src
 RUN dotnet publish src/ArbeitsZeit.Api/ArbeitsZeit.Api.csproj \
     -c Release \
     -o /app/publish \
-    --no-restore
+    --no-restore \
+    -p:UseAppHost=false
 
+# Stage 2 runs on native target architecture (linux/amd64 or linux/arm64)
 FROM mcr.microsoft.com/dotnet/aspnet:9.0-alpine AS runtime
 WORKDIR /app
 
-# Install wget for container healthcheck & tzdata for Europe/Berlin conversions
+# Install tzdata for Europe/Berlin conversions (wget is built into Alpine busybox)
 RUN apk add --no-cache tzdata
 
 # Create unprivileged runtime user

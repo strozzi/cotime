@@ -90,3 +90,19 @@ Key features of `deploy/backup-postgres.sh`:
 bash deploy/restore-drill.sh
 ```
 Spins up a fresh `postgres:16-alpine` container, runs a full encrypted backup → decrypt → restore of both databases, and verifies `database/verify_rls_and_immutability.sql` passes 100%.
+
+---
+
+## 4. Home Network Testing on Raspberry Pi + Dockge (`linux/arm64`)
+
+Multi-arch (`linux/amd64` + `linux/arm64`) self-contained images are published to GitHub Container Registry (`ghcr.io/strozzi/cotime/{web,api,postgres,keycloak}:latest`) so you do **not** need to clone the repository onto the Raspberry Pi.
+
+1. Open **Dockge** in your browser (`http://<raspberry-pi-ip>:5001`).
+2. Click **`+ Compose`**, set Stack Name to **`arbeitszeit`**.
+3. Paste the contents of [`deploy/dockge/compose.yaml`](./dockge/compose.yaml) into the YAML editor.
+4. *(Optional)* In Dockge's `.env` panel, set `PI_HOST=<raspberry-pi-ip>` (e.g. `PI_HOST=192.168.178.50`).
+5. Click **`Deploy`**.
+6. Open from any phone, tablet, or computer on your home Wi-Fi:
+   - **ArbeitsZeit App (PWA + `/api/*` proxy):** `http://<raspberry-pi-ip>:8080`
+   - **Direct `.NET 9` API & Scalar OpenAPI UI:** `http://<raspberry-pi-ip>:5000/scalar/v1`
+   - **Keycloak Auth Console:** `http://<raspberry-pi-ip>:8081` (Demo login: `anna.becker@lindenpark.de` / `DevPass!2026`)
