@@ -27,25 +27,66 @@ docker compose up -d --build
 | Service | Address / Command | Notes |
 |---|---|---|
 | **Frontend PWA (`web`)** | `http://localhost:8080` | Fresh Botanical UI served by Nginx container (`arbeitszeit-web`) |
-| **PostgreSQL 16 (`postgres`)** | `localhost:5432` | DB `arbeitszeit` · Admin user `postgres` · App RLS role `arbeitszeit_svc` (passwords in `.env`) |
-| **Open `psql` inside container** | `docker compose exec postgres psql -U postgres -d arbeitszeit` | Inspect tables, NRW holidays, and policies |
+| **Backend API (`api`)** | `http://localhost:5000` | `.NET 9` API + OpenAPI 3.1 (`/openapi/v1.json`, `/health`) |
+| **Keycloak EU (`keycloak`)** | `http://localhost:8081` | Pre-imported `arbeitszeit` realm |
+| **PostgreSQL 16 (`postgres`)** | `localhost:5432` | DB `arbeitszeit` · App RLS role `arbeitszeit_svc` · Isolated `keycloak` DB |
 | **Verify RLS & Audit Immutability** | `docker compose exec -T postgres psql -U postgres -d arbeitszeit -v ON_ERROR_STOP=1 < database/verify_rls_and_immutability.sql` | Must output `PASS` |
-| **View live logs** | `docker compose logs -f` | Ctrl+C to exit |
-| **Stop stack** | `docker compose down` | Add `-v` only if you want to wipe local Postgres data and re-run init scripts |
+| **Stop stack** | `docker compose down` | Add `-v` only to wipe local Postgres data and re-run init scripts |
 
 ---
 
-## 2. Production Deployment on a Dedicated German/EU VPS
+## 2. Production Deployment on a Dedicated German/EU VPS (`INFRA-002`)
 
-1. Provision a hardened Ubuntu 24.04 VPS in Germany/EU (e.g., Hetzner Nürnberg/Falkenstein, IONOS, Netcup) with Docker Engine + Compose plugin and firewall allowing only `22`, `80`, `443`.
-2. Point your domain's DNS `A`/`AAAA` record (e.g., `app.arbeitszeit.de`) to the VPS IP.
-3. Clone the repo on the VPS and configure strong production credentials in `.env` (never commit `.env`):
+1. **Provision & Harden Ubuntu 24.04 VPS** (Hetzner Nürnberg/Falkenstein, IONOS, or Netcup in Germany/EU) with SSH key login:
+   ```bash
+   sudo bash deploy/vps-init.sh
+   ```
+   This enables `ufw` (only `22/tcp`, `80/tcp`, `443/tcp+udp`), key-only SSH, `fail2ban`, `unattended-upgrades`, Docker Engine, `age`, and `rclone`.
+2. **Configure DNS (`A` / `AAAA` records):**
+   - `APP_DOMAIN` (e.g. `app.arbeitszeit.de`) → VPS IPv4/IPv6
+   - `AUTH_DOMAIN` (e.g. `auth.arbeitszeit.de`) → VPS IPv4/IPv6
+3. **Configure Production Secrets** in `/opt/arbeitszeit/.env` (never commit `.env`):
    ```bash
    cp .env.example .env
-   # Set strong POSTGRES_PASSWORD, APP_DB_PASSWORD, and APP_DOMAIN=app.arbeitszeit.de
+   chmod 600 .env
+   # Set strong POSTGRES_PASSWORD, APP_DB_PASSWORD, KEYCLOAK_DB_PASSWORD, KEYCLOAK_ADMIN_PASSWORD
+   # Set APP_DOMAIN=app.arbeitszeit.de and AUTH_DOMAIN=auth.arbeitszeit.de
    ```
-4. Launch the hardened production stack (Caddy automatic TLS 1.3 + private Postgres network):
+4. **Launch Production Stack (Caddy Automatic Let's Encrypt TLS 1.3):**
    ```bash
-   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+   docker compose -f docker-compose.yml -f docker-compose.prod.yml pull
+   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
    ```
-5. Verify HTTPS at `https://<APP_DOMAIN>` and confirm port `5432` is NOT listening externally (`ss -tulpn | grep 5432` should show nothing on `0.0.0.0`).
+5. **Verify Hardening & TLS 1.3:**
+   - `curl -Iv --tlsv1.3 https://<APP_DOMAIN>/health` (must return HTTP 200 over TLS 1.3 with HSTS & CSP headers)
+   - `curl -Iv --tlsv1.3 https://<AUTH_DOMAIN>/realms/arbeitszeit/.well-known/openid-configuration`
+   - `ss -tulpn | grep 5432` must show **nothing** bound on `0.0.0.0` (PostgreSQL is internal-only).
+
+---
+
+## 3. Automated Encrypted Backups & Restore Drill (`INFRA-003` — DSGVO Art. 32)
+
+### Configure Encryption Key & Daily Schedule
+Generate an `age` keypair (store the private key offline in a password manager; keep only the public recipient on the VPS):
+```bash
+age-keygen -o /root/arbeitszeit-backup.agekey
+chmod 600 /root/arbeitszeit-backup.agekey
+# Copy the `public key: age1...` line into BACKUP_AGE_RECIPIENT in .env
+```
+
+Run a manual backup or schedule daily at 02:30 UTC via cron (`/etc/cron.d/arbeitszeit-backup`):
+```cron
+30 2 * * * root cd /opt/arbeitszeit && /opt/arbeitszeit/deploy/backup-postgres.sh >> /var/log/arbeitszeit-backup.log 2>&1
+```
+
+Key features of `deploy/backup-postgres.sh`:
+- Dumps global roles (`pg_dumpall --roles-only`) + both `arbeitszeit` and `keycloak` databases (`pg_dump -Fc`)
+- Encrypts locally with **`age`** (preferred) or **`gpg`** before any offsite EU transfer (`rclone` to Hetzner Storage Box / EU S3)
+- Enforces **14 daily + 8 weekly** retention automatically
+- Fires optional `BACKUP_ALERT_WEBHOOK_URL` on failure
+
+### Run End-to-End Restore Drill
+```bash
+bash deploy/restore-drill.sh
+```
+Spins up a fresh `postgres:16-alpine` container, runs a full encrypted backup → decrypt → restore of both databases, and verifies `database/verify_rls_and_immutability.sql` passes 100%.
