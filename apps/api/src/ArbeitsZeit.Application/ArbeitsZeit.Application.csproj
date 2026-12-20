@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\ArbeitsZeit.Compliance\ArbeitsZeit.Compliance.csproj" />
+  </ItemGroup>
+</Project>
