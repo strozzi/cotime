@@ -38,7 +38,7 @@ Each section has three status lanes:
 - **BE-001** *(Done)* — Backend technology stack & OAuth 2.1 / OIDC authentication sign-off
 - **BE-002** *(Done)* — `.NET 9` solution scaffold, OpenAPI 3.1 contract & PostgreSQL RLS middleware
 - **BE-003** *(Done)* — Pure German Compliance Engine (`ArbeitsZeit.Compliance`: `ArbZG` §3–§5, `JArbSchG`, `BUrIG`, NRW holidays)
-- **BE-004** — v1 Core REST APIs (Employees A1, Schedules A2, Vacation A3, eAU A4)
+- **BE-004** *(Done)* — v1 Core REST APIs (Employees A1, Schedules A2, Vacation A3, eAU A4)
 - **BE-005** — DSGVO Self-Service APIs (AVV PDF, Art. 15 export, Art. 17 erasure, Audit Log)
 - **BE-006** *(Done)* — Keycloak EU container, realm export & isolated `keycloak` database + demo seed
 - **BE-007** — `apps/api` Dockerfile, Docker Compose wiring & Caddy `/api/*` routing

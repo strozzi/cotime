@@ -1,0 +1,685 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "ArbeitsZeit API",
+    "description": "Multi-tenant DSGVO-compliant German medical practice employee management API (NRW default, PostgreSQL RLS enforced).",
+    "version": "v1"
+  },
+  "servers": [
+    {
+      "url": "http://*:8080"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "operationId": "HealthCheck",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/health/ready": {
+      "get": {
+        "tags": [
+          "System"
+        ],
+        "operationId": "ReadinessCheck",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/me": {
+      "get": {
+        "tags": [
+          "Session"
+        ],
+        "operationId": "GetCurrentSession",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/dashboard/today": {
+      "get": {
+        "tags": [
+          "Dashboard"
+        ],
+        "operationId": "GetTodayDashboard",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/employees": {
+      "get": {
+        "tags": [
+          "Employees"
+        ],
+        "operationId": "ListEmployees",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Employees"
+        ],
+        "operationId": "CreateEmployee",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateEmployeeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/employees/{id}": {
+      "patch": {
+        "tags": [
+          "Employees"
+        ],
+        "operationId": "UpdateEmployee",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateEmployeeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/schedules/week": {
+      "get": {
+        "tags": [
+          "Schedules"
+        ],
+        "operationId": "GetWeekSchedule",
+        "parameters": [
+          {
+            "name": "isoWeek",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/schedules/assignments": {
+      "put": {
+        "tags": [
+          "Schedules"
+        ],
+        "operationId": "UpsertShiftAssignment",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpsertShiftAssignmentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/schedules/week/{isoWeek}/publish": {
+      "post": {
+        "tags": [
+          "Schedules"
+        ],
+        "operationId": "PublishWeekSchedule",
+        "parameters": [
+          {
+            "name": "isoWeek",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishWeekRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/employees/{id}/leave-balance": {
+      "get": {
+        "tags": [
+          "Vacation"
+        ],
+        "operationId": "GetEmployeeLeaveBalance",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "year",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/employees/{id}/leave-entitlement": {
+      "patch": {
+        "tags": [
+          "Vacation"
+        ],
+        "operationId": "UpdateLeaveEntitlement",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateLeaveEntitlementRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/leave-requests": {
+      "post": {
+        "tags": [
+          "Vacation"
+        ],
+        "operationId": "CreateLeaveRequest",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateLeaveRequestBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/leave-requests/{id}/decision": {
+      "post": {
+        "tags": [
+          "Vacation"
+        ],
+        "operationId": "DecideLeaveRequest",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecideLeaveRequestBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/v1/absences/eau": {
+      "get": {
+        "tags": [
+          "eAU"
+        ],
+        "operationId": "ListEauAbsences",
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "eAU"
+        ],
+        "operationId": "CreateEauAbsence",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateEauAbsenceRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "CreateEauAbsenceRequest": {
+        "required": [
+          "employeeId",
+          "startDate",
+          "endDate",
+          "eauStatus",
+          "managerNotified"
+        ],
+        "type": "object",
+        "properties": {
+          "employeeId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "eauStatus": {
+            "type": "string",
+            "nullable": true
+          },
+          "managerNotified": {
+            "type": "boolean",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "CreateEmployeeRequest": {
+        "required": [
+          "employeeTypeId",
+          "role",
+          "firstName",
+          "lastName",
+          "email",
+          "teamTag",
+          "weeklyTargetHours",
+          "workdaysPerWeek",
+          "isUnder18",
+          "employmentStartDate",
+          "initialAnnualVacationDays",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "employeeTypeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "role": {
+            "type": "string"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "teamTag": {
+            "type": "string",
+            "nullable": true
+          },
+          "weeklyTargetHours": {
+            "type": "number",
+            "format": "double"
+          },
+          "workdaysPerWeek": {
+            "type": "number",
+            "format": "double"
+          },
+          "isUnder18": {
+            "type": "boolean"
+          },
+          "employmentStartDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "initialAnnualVacationDays": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "CreateLeaveRequestBody": {
+        "required": [
+          "employeeId",
+          "startDate",
+          "endDate",
+          "label"
+        ],
+        "type": "object",
+        "properties": {
+          "employeeId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "label": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "DecideLeaveRequestBody": {
+        "required": [
+          "decision",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "decision": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "PublishWeekRequest": {
+        "required": [
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "nullable": true
+      },
+      "UpdateEmployeeRequest": {
+        "required": [
+          "employeeTypeId",
+          "role",
+          "teamTag",
+          "weeklyTargetHours",
+          "workdaysPerWeek",
+          "isUnder18",
+          "employmentEndDate",
+          "isActive",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "employeeTypeId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "role": {
+            "type": "string",
+            "nullable": true
+          },
+          "teamTag": {
+            "type": "string",
+            "nullable": true
+          },
+          "weeklyTargetHours": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "workdaysPerWeek": {
+            "type": "number",
+            "format": "double",
+            "nullable": true
+          },
+          "isUnder18": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "employmentEndDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "isActive": {
+            "type": "boolean",
+            "nullable": true
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "UpdateLeaveEntitlementRequest": {
+        "required": [
+          "calendarYear",
+          "annualDays",
+          "carryOverDays",
+          "carryOverExpiresOn",
+          "proratePartTime",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "calendarYear": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "annualDays": {
+            "type": "number",
+            "format": "double"
+          },
+          "carryOverDays": {
+            "type": "number",
+            "format": "double"
+          },
+          "carryOverExpiresOn": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "proratePartTime": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "UpsertShiftAssignmentRequest": {
+        "required": [
+          "employeeId",
+          "shiftDate",
+          "shiftTemplateId",
+          "startUtc",
+          "endUtc",
+          "plannedBreakMins",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "employeeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "shiftDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "shiftTemplateId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "startUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endUtc": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "plannedBreakMins": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "reason": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "System"
+    },
+    {
+      "name": "Session"
+    },
+    {
+      "name": "Dashboard"
+    },
+    {
+      "name": "Employees"
+    },
+    {
+      "name": "Schedules"
+    },
+    {
+      "name": "Vacation"
+    },
+    {
+      "name": "eAU"
+    }
+  ]
+}

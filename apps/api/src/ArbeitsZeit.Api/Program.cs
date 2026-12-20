@@ -1,3 +1,4 @@
+using ArbeitsZeit.Api.Endpoints;
 using ArbeitsZeit.Api.Auth;
 using ArbeitsZeit.Application.Abstractions;
 using ArbeitsZeit.Application.Auth;
@@ -155,18 +156,7 @@ app.MapGet("/health/ready", async (ArbeitsZeitDbContext db, CancellationToken ct
 
 // Versioned /api/v1 group
 var v1 = app.MapGroup("/api/v1");
-
-v1.MapGet("/me", (ITenantContext tenant) => Results.Ok(new
-{
-    sub = tenant.Subject,
-    practiceId = tenant.PracticeId,
-    employeeId = tenant.ActorEmployeeId,
-    displayName = tenant.ActorDisplayName,
-    role = tenant.Role
-}))
-   .RequireAuthorization(AuthorizationPolicies.PracticeMember)
-   .WithName("GetCurrentSession")
-   .WithTags("Session");
+v1.MapCoreV1Endpoints();
 
 app.Run();
 
