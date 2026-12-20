@@ -1,3 +1,55 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  html {
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: #f7f9f7;
+    color: #1f2d28;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer components {
+  .spa-card {
+    @apply bg-surface rounded-card border border-[rgba(31,45,40,0.08)] shadow-card transition-shadow duration-200;
+  }
+
+  .spa-pill-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-sage text-white font-semibold
+           px-5 py-3 text-sm shadow-sage transition-all duration-150
+           hover:bg-sage-hover active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-sage focus-visible:ring-offset-2;
+  }
+
+  .spa-pill-peach {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-peach text-white font-semibold
+           px-5 py-3 text-sm shadow-peach transition-all duration-150
+           hover:brightness-95 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-peach focus-visible:ring-offset-2;
+  }
+
+  .spa-pill-soft {
+    @apply inline-flex items-center justify-center gap-2 rounded-full bg-sage-soft text-sage font-semibold
+           px-4 py-2 text-sm transition-all duration-150
+           hover:bg-[#dcebe4] active:scale-[0.98];
+  }
+}
+
+@keyframes gentleFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-gentle {
+  animation: gentleFadeIn 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
