@@ -2,14 +2,14 @@
 Project: **ArbeitsZeit** (Source of truth for v1 scope & German legal rules: `docs/architecture/01_FEATURE_SET_AND_ROADMAP.md`).
 
 ## Layout
-- `apps/web` — Decoupled Frontend PWA (React / Vite / Tailwind, locked Fresh Botanical design system, containerized via `apps/web/Dockerfile`).
+- `apps/web` — Decoupled Frontend PWA (React / Vite / local Tailwind CSS, self-hosted fonts, **zero external sources**, locked Fresh Botanical design system, containerized via `apps/web/Dockerfile`).
+- `apps/api` — Decoupled **.NET 9** Backend API (ASP.NET Core Web API + `Npgsql` / EF Core 9 + native **OpenAPI 3.1** `/openapi/v1.json` + pure `ArbeitsZeit.Compliance` domain library; to be scaffolded in `BE-002`).
 - `database/` — Canonical PostgreSQL 16+ creation script (`001_create_schema.sql`), NRW dev seed (`002_seed_nrw_dev.sql`), RLS app login init (`003_create_app_login.sh`), and RLS/immutability verification (`verify_rls_and_immutability.sql`).
 - `deploy/` — Production VPS Caddyfile (TLS 1.3) and OrbStack/VPS deployment guide (`deploy/README.md`).
 - `docker-compose.yml` & `docker-compose.prod.yml` — Local Docker/OrbStack development stack and dedicated VPS production override.
 - `docs/architecture/` — v1 Feature Set, UI Blueprint, Database & OpenAPI 3.1 Contract, Tech Stack/Auth Options, HTML5 & PWA Plan.
 - `docs/design/` — Locked Fresh Botanical Clinical-Spa tokens, design system, mockups, and visual dossier.
 - `tickets/` — Strictly divided by section (`tickets/database/`, `tickets/frontend/`, `tickets/backend/`, `tickets/infra/`; more sections may be added later). Each section uses `backlog/` → `in-progress/` → `done/`. One ticket per PR.
-- Backend service — **Tech stack under review** (see `docs/architecture/04_TECH_STACK_AND_AUTH_OPTIONS.md` and `tickets/backend/backlog/BE-001.md`).
 
 ## Commands
 - Local Docker stack (OrbStack / Docker): `docker compose up -d --build` (Web: `http://localhost:8080`, Postgres: `localhost:5432`).
@@ -19,9 +19,10 @@ Project: **ArbeitsZeit** (Source of truth for v1 scope & German legal rules: `do
 
 ## Rules
 - TypeScript strict. No `any`.
+- **Zero external sources in frontend code:** Tailwind CSS is compiled locally via PostCSS/Vite and fonts (`Plus Jakarta Sans`) are self-hosted via `@fontsource/plus-jakarta-sans` — never load external CDNs, Google Fonts, scripts, or trackers.
 - Every business table has `practice_id UUID NOT NULL` with leading-`practice_id` indexes, composite tenant foreign keys, and PostgreSQL Row-Level Security (RLS) enforced via `app.current_practice_id`.
 - Store UTC (`TIMESTAMPTZ`); convert to `Europe/Berlin` only at display/grouping.
-- German legal compliance rules (`ArbZG`, `JArbSchG`, `BUrIG`, NRW/16 Bundesländer holidays) live as pure, unit-tested domain functions in the backend compliance layer.
+- German legal compliance rules (`ArbZG`, `JArbSchG`, `BUrIG`, NRW/16 Bundesländer holidays) live as pure, unit-tested domain functions in the `.NET 9` backend compliance library (`ArbeitsZeit.Compliance`).
 - Never store medical diagnoses (`eau_absences`: dates & status only).
 - Manual HR/schedule edits and approvals require a reason and write an immutable `audit_logs` row (DB trigger + revoked `UPDATE`/`DELETE`).
 - Never commit secrets; use `.env` (see `.env.example`).
@@ -36,6 +37,6 @@ Project: **ArbeitsZeit** (Source of truth for v1 scope & German legal rules: `do
 - **Locked Design System:** Fresh Botanical Clinical-Spa (`docs/design/tokens.json`, `docs/design/DESIGN_SYSTEM.md`, `docs/design/ArbeitsZeit_Visual_Dossier.html`) — Porcelain `#F7F9F7`, Pure White `#FFFFFF`, Eucalyptus Sage `#3A6B5C` / `#E8F2EE`, Warm Peach `#E8927C` / `#FDEEE8`, Pine Charcoal `#1F2D28`, everyday German (`de-DE`), mobile-first PWA.
 - **Approved v1 Scope:** Core employee management (**A1–A4**: Mitarbeiterakte, NRW weekly schedule, configurable vacation, DSGVO-safe eAU) + Multi-Tenant PostgreSQL RLS & DSGVO foundation (**D1–D4**). Live Clock-In/Out (**C1**) and **B1–B6 / C2–C3** are recorded for future versions.
 - **Default Bundesland:** Nordrhein-Westfalen (`NW` / NRW, 11 statutory holidays).
-- **Target Architecture:** Decoupled Frontend (PWA) ↔ Backend API communicating exclusively over HTTPS + OpenAPI 3.1 with PostgreSQL 16+ Row-Level Security (RLS). Local development via Docker; production deployment targeting a dedicated VPS. Backend tech stack & OAuth 2.1/OIDC auth remain **under review** (`BE-001`).
+- **Locked Target Architecture:** Decoupled Frontend PWA (`apps/web`, local Tailwind, zero external sources) ↔ **.NET 9** Backend API (`apps/api`, `Npgsql`/EF Core 9) communicating exclusively over **HTTPS + OpenAPI 3.1** (`/openapi/v1.json` + generated TS client), with **Keycloak** (self-hosted EU Docker container, OAuth 2.1/OIDC, Passkeys + 2FA) and **PostgreSQL 16+ Row-Level Security (RLS)**. Local dev via Docker/OrbStack; production on a dedicated German/EU VPS.
 
 

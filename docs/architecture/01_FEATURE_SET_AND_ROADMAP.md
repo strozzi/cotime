@@ -2,7 +2,7 @@
 
 > **Document Purpose:** Single source of truth for all legal rules and approved product features for **ArbeitsZeit** — a multi-tenant, DSGVO-compliant employee management SaaS for German medical practices (starting in **Nordrhein-Westfalen / NRW**).
 >
-> **Strategic Direction (v1):** Focus strictly on **Practice Employee Management, Weekly Scheduling, Vacation/Absence, and Multi-Tenant DSGVO Foundation** — *without* live Clock-In/Out in v1. Cleanly separated Frontend + Backend (backend tech stack currently under review) communicating exclusively over **HTTPS + OpenAPI 3.1**, backed by **PostgreSQL 16+ with Row-Level Security (RLS)**.
+> **Strategic Direction (v1):** Focus strictly on **Practice Employee Management, Weekly Scheduling, Vacation/Absence, and Multi-Tenant DSGVO Foundation** — *without* live Clock-In/Out in v1. Cleanly separated Frontend PWA (local Tailwind, zero external sources) + **.NET 9** Backend (`Keycloak` OAuth 2.1/OIDC) communicating exclusively over **HTTPS + OpenAPI 3.1**, backed by **PostgreSQL 16+ with Row-Level Security (RLS)**.
 
 ---
 

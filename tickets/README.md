@@ -33,15 +33,15 @@ Each section has three status lanes:
 - **FE-005** — A3 Vacation balance ring, NRW calendar & manager approval/config (`V1-02`, `V1-05`, `V1-06`)
 - **FE-006** — A4 DSGVO-safe eAU reporting (`V1-07`) & D3 Datenschutz/Audit center (`V1-08`)
 
-### Backend (`tickets/backend/`) — *Tech Stack Under Review*
-- **BE-001** — Backend technology stack & OAuth 2.1 / OIDC authentication sign-off
+### Backend (`tickets/backend/`) — *.NET 9 + OpenAPI 3.1 + Keycloak*
+- **BE-001** *(Done)* — Backend technology stack & OAuth 2.1 / OIDC authentication sign-off
 - **BE-002** — OpenAPI 3.1 contract, HTTPS/TLS & PostgreSQL RLS session middleware
 - **BE-003** — Pure German Compliance Engine (`ArbZG` §3–§5, `JArbSchG`, `BUrIG`, NRW holidays)
 - **BE-004** — v1 Core REST APIs (Employees A1, Schedules A2, Vacation A3, eAU A4)
 - **BE-005** — DSGVO Self-Service APIs (AVV PDF, Art. 15 export, Art. 17 erasure, Audit Log)
 
 ### Infrastructure & Deployment (`tickets/infra/`)
-- **INFRA-001** — Local Docker Compose stack (OrbStack / Docker + Postgres 16 + Web)
+- **INFRA-001** *(Done)* — Local Docker Compose stack (OrbStack / Docker + Postgres 16 + Web)
 - **INFRA-002** — Dedicated German/EU VPS production deployment (Caddy TLS 1.3)
 - **INFRA-003** — Automated encrypted PostgreSQL backups & restore drill (DSGVO Art. 32)
 - **INFRA-004** — CI/CD container build & VPS deployment pipeline

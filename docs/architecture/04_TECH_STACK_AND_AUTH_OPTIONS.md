@@ -1,8 +1,13 @@
 # 04 · ArbeitsZeit — Technology Stack, OpenAPI & Authentication Options
 
-> **Status:** **Under Review** — Backend framework and OAuth 2.1 / OIDC authentication choices are still open for final review (`tickets/backend/backlog/BE-001.md`).
+> **Status:** **Approved & Locked (`BE-001` Done)**
 >
-> **Confirmed Decisions:** PostgreSQL 16+ with Row-Level Security (`database/001_create_schema.sql`), strict Frontend/Backend separation via **OpenAPI 3.1 over HTTPS**, local development with **Docker**, and production deployment on a **dedicated VPS**.
+> **Confirmed Stack:**
+> - **Backend:** **.NET 9** (ASP.NET Core Web API + `Npgsql` / EF Core 9 + native **OpenAPI 3.1** `/openapi/v1.json`) in `apps/api/`
+> - **Authentication:** **Keycloak** (self-hosted EU Docker container, OAuth 2.1 / OIDC, Passkeys + 2FA, zero per-user fees)
+> - **Database:** **PostgreSQL 16+** with Row-Level Security (`database/001_create_schema.sql`)
+> - **Frontend:** Decoupled React + Vite + TypeScript PWA (`apps/web/`) with **local Tailwind CSS**, self-hosted fonts (**zero external sources in code**), and generated OpenAPI 3.1 client (`openapi-typescript` / `openapi-fetch`)
+> - **Runtime & Hosting:** Local **Docker Compose** (OrbStack on macOS) → dedicated German/EU **VPS** with Caddy TLS 1.3
 
 ---
 

@@ -1,6 +1,6 @@
 # 03 · ArbeitsZeit — Multi-Tenant Database & OpenAPI 3.1 Contract Design
 
-> **Architectural Rule:** Frontend and Backend are **strictly separated** (backend tech stack currently under review). Every single interaction between the Frontend and Backend flows over **HTTPS (TLS 1.3)** using a versioned **OpenAPI 3.1** specification. Multi-tenancy (`practice_id`) is enforced at **both** the API authorization layer and the **PostgreSQL Row-Level Security (RLS)** layer.
+> **Architectural Rule:** Frontend and Backend are **strictly separated** (`.NET 9` ASP.NET Core Web API + `Keycloak` OIDC). Every single interaction between the Frontend and Backend flows over **HTTPS (TLS 1.3)** using a versioned **OpenAPI 3.1** specification (`/openapi/v1.json`). Multi-tenancy (`practice_id`) is enforced at **both** the API authorization layer and the **PostgreSQL Row-Level Security (RLS)** layer.
 >
 > **Canonical Executable SQL Scripts:**
 > - Schema & RLS DDL: [`database/001_create_schema.sql`](../../database/001_create_schema.sql)
