@@ -98,6 +98,31 @@ export function DownloadIcon({ className = "w-4 h-4" }: IconProps): React.ReactE
   );
 }
 
+export function WarningIcon({ className = "w-4 h-4" }: IconProps): React.ReactElement {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+      <path d="M10.3 3.9 2.4 17.5A2 2 0 0 0 4.1 20.5h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z" />
+      <path d="M12 9.5v4.5M12 17h.01" />
+    </svg>
+  );
+}
+
+export function PlusIcon({ className = "w-4 h-4" }: IconProps): React.ReactElement {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+      <path d="M12 5v14M5 12h14" />
+    </svg>
+  );
+}
+
+export function CloseIcon({ className = "w-4 h-4" }: IconProps): React.ReactElement {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+      <path d="M18 6 6 18M6 6l12 12" />
+    </svg>
+  );
+}
+
 const AVATAR_TONES: Record<StaffMember["avatarTone"], string> = {
   sage: "bg-sage-soft text-sage border-sage-border",
   peach: "bg-peach-soft text-peach-deep border-[#F3D1C5]",

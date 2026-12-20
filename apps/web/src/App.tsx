@@ -8,6 +8,11 @@ import {
   LeafIcon,
   StaffAvatar,
 } from "./components/Icons";
+import {
+  formatGermanShortDate,
+  getInitialWorkdayLogs,
+  type WorkdayLogEntry,
+} from "./data/arbzgCheck";
 import { mockPracticeAdapter, PRACTICE_ID } from "./data/mockAdapter";
 import type {
   AuditEntry,
@@ -33,12 +38,14 @@ const CURRENT_STAFF_ID = "staff-lena";
 export function App(): React.ReactElement {
   const practice = mockPracticeAdapter.getPracticeSummary();
 
-  const [roleView, setRoleView] = useState<UserRoleView>("manager");
-  const [activeTab, setActiveTab] = useState<NavTab>("overview");
+  // Default to the ultra-simple staff workday view on launch
+  const [roleView, setRoleView] = useState<UserRoleView>("staff");
+  const [activeTab, setActiveTab] = useState<NavTab>("clock");
   const [staff, setStaff] = useState<StaffMember[]>(() => mockPracticeAdapter.getInitialStaff());
   const [session, setSession] = useState<ClockSession>(() =>
     mockPracticeAdapter.getInitialClockSession(CURRENT_STAFF_ID),
   );
+  const [workdayLogs, setWorkdayLogs] = useState<WorkdayLogEntry[]>(() => getInitialWorkdayLogs());
   const [shifts, setShifts] = useState<WeeklyShiftsMap>(() =>
     mockPracticeAdapter.getInitialWeeklyShifts(),
   );
@@ -48,7 +55,7 @@ export function App(): React.ReactElement {
   const [leaveRequests, setLeaveRequests] = useState<LeaveRequest[]>(() =>
     mockPracticeAdapter.getInitialLeaveRequests(),
   );
-  const [auditEntries, setAuditEntries] = useState<AuditEntry[]>(() =>
+  const [auditEntries] = useState<AuditEntry[]>(() =>
     mockPracticeAdapter.getInitialAuditLog(),
   );
 
@@ -108,7 +115,45 @@ export function App(): React.ReactElement {
     );
   }
 
+  function handleSaveManualDay(entry: WorkdayLogEntry): void {
+    setWorkdayLogs((prev) => {
+      const exists = prev.some((l) => l.id === entry.id || l.dateIso === entry.dateIso);
+      if (exists) {
+        return prev.map((l) => (l.id === entry.id || l.dateIso === entry.dateIso ? entry : l));
+      }
+      return [entry, ...prev];
+    });
+  }
+
   function handleClockOut(): void {
+    const todayIso = "2026-12-20";
+    const startMins = 7 * 60 + 30;
+    const totalBreakMins = Math.round(liveBreakSeconds / 60);
+    const totalWorkMins = Math.max(1, Math.round(liveWorkSeconds / 60));
+    const endTotalMins = Math.min(23 * 60 + 55, startMins + totalWorkMins + totalBreakMins);
+    const pad = (n: number): string => String(n).padStart(2, "0");
+    const endTime = `${pad(Math.floor(endTotalMins / 60))}:${pad(endTotalMins % 60)}`;
+    const breaks =
+      totalBreakMins > 0
+        ? [
+            {
+              id: `br-live-${Date.now()}`,
+              start: "12:00",
+              end: `${pad(12 + Math.floor(totalBreakMins / 60))}:${pad(totalBreakMins % 60)}`,
+            },
+          ]
+        : [];
+
+    handleSaveManualDay({
+      id: `log-${todayIso}`,
+      dateIso: todayIso,
+      dateLabel: formatGermanShortDate(todayIso),
+      startTime: "07:30",
+      endTime,
+      breaks,
+      source: "live",
+    });
+
     setSession((prev) => ({
       ...prev,
       status: "idle",
@@ -119,20 +164,6 @@ export function App(): React.ReactElement {
     setStaff((prev) =>
       prev.map((m) => (m.id === CURRENT_STAFF_ID ? { ...m, liveStatus: "off" } : m)),
     );
-  }
-
-  function handleSubmitCorrection(summary: string, reason: string): void {
-    const newEntry: AuditEntry = {
-      id: `aud-${Date.now()}`,
-      practiceId: PRACTICE_ID,
-      timestampUtc: new Date().toISOString(),
-      actorName: "Lena Hoffmann",
-      targetStaffName: "Lena Hoffmann",
-      summary,
-      reason,
-      approvedBy: "Wartet auf Praxisleitung",
-    };
-    setAuditEntries((prev) => [newEntry, ...prev]);
   }
 
   function handleChangeShift(staffId: string, day: DayKey, nextShift: ShiftCode): void {
@@ -331,15 +362,17 @@ export function App(): React.ReactElement {
 
         {activeTab === "clock" && (
           <ClockInScreen
+            staffFullName="Lena Hoffmann"
             staffFirstName="Lena"
             locationName={practice.locationName}
             session={session}
             liveWorkSeconds={liveWorkSeconds}
             liveBreakSeconds={liveBreakSeconds}
+            workdayLogs={workdayLogs}
             onClockIn={handleClockIn}
             onToggleBreak={handleToggleBreak}
             onClockOut={handleClockOut}
-            onSubmitCorrection={handleSubmitCorrection}
+            onSaveManualDay={handleSaveManualDay}
           />
         )}
 
@@ -370,9 +403,9 @@ export function App(): React.ReactElement {
         )}
       </main>
 
-      {/* Mobile Bottom Tab Bar */}
+      {/* Mobile Bottom Tab Bar (iOS safe-area friendly) */}
       <nav
-        className="md:hidden fixed bottom-0 inset-x-0 z-30 border-t border-[rgba(31,45,40,0.08)] bg-surface/95 backdrop-blur-md px-2 py-2"
+        className="md:hidden fixed bottom-0 inset-x-0 z-30 border-t border-[rgba(31,45,40,0.08)] bg-surface/95 backdrop-blur-md px-2 pt-2 pb-[calc(0.5rem+env(safe-area-inset-bottom))]"
         aria-label="Mobile Navigation"
       >
         <div className="flex items-center justify-around">
