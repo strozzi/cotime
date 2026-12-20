@@ -26,7 +26,7 @@ Each section has three status lanes:
 - **DB-005** *(Done)* — `v_employee_leave_balance` view & automated RLS/immutability verification suite
 
 ### Frontend (`tickets/frontend/`)
-- **FE-001** — PWA shell, self-hosted `Plus Jakarta Sans` & locked Fresh Botanical tokens
+- **FE-001** *(Done)* — PWA shell, self-hosted `Plus Jakarta Sans` & locked Fresh Botanical tokens
 - **FE-002** — OpenAPI 3.1 typed client generation & session/practice-picker login (`V1-01`)
 - **FE-003** — A1 Digitale Mitarbeiterakte: Team directory & employee editor (`V1-03`)
 - **FE-004** — A2 Weekly Practice Schedule & NRW holiday banner (`V1-04`)
