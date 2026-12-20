@@ -1,0 +1,40 @@
+# ArbeitsZeit — Ticket Board
+
+Tickets are **strictly divided by architectural section** (`database/`, `frontend/`, `backend/`). Additional sections (e.g., `infra/` or `devops/`) can be added later as top-level folders following the exact same lifecycle.
+
+## Folder Structure & Workflow
+
+```text
+tickets/
+├── database/   (DB-001 .. DB-NNN)   PostgreSQL schema, RLS, seeds, views & DB verification
+├── frontend/   (FE-001 .. FE-NNN)   Decoupled PWA UI, Fresh Botanical tokens & OpenAPI client
+└── backend/    (BE-001 .. BE-NNN)   API contract, compliance engine & auth (stack under review)
+```
+
+Each section has three status lanes:
+- `backlog/` → `in-progress/` → `done/`
+- **Rule:** One ticket per PR. Update acceptance checkboxes before moving a ticket to `done/`.
+
+## Current Backlog Overview (v1 Scope: A1–A4 + D1–D4)
+
+### Database (`tickets/database/`)
+- **DB-001** — Core PostgreSQL 16+ schema, constraints & UTC/tenant conventions
+- **DB-002** — Multi-tenant Row-Level Security (RLS) & least-privilege `arbeitszeit_app` role
+- **DB-003** — Immutable `audit_logs` & DSGVO Art. 15/17 (`gdpr_requests`) support
+- **DB-004** — NRW 11 statutory holidays, default employee types & shift templates seed
+- **DB-005** — `v_employee_leave_balance` view & automated RLS/immutability verification suite
+
+### Frontend (`tickets/frontend/`)
+- **FE-001** — PWA shell, self-hosted `Plus Jakarta Sans` & locked Fresh Botanical tokens
+- **FE-002** — OpenAPI 3.1 typed client generation & session/practice-picker login (`V1-01`)
+- **FE-003** — A1 Digitale Mitarbeiterakte: Team directory & employee editor (`V1-03`)
+- **FE-004** — A2 Weekly Practice Schedule & NRW holiday banner (`V1-04`)
+- **FE-005** — A3 Vacation balance ring, NRW calendar & manager approval/config (`V1-02`, `V1-05`, `V1-06`)
+- **FE-006** — A4 DSGVO-safe eAU reporting (`V1-07`) & D3 Datenschutz/Audit center (`V1-08`)
+
+### Backend (`tickets/backend/`) — *Tech Stack Under Review*
+- **BE-001** — Backend technology stack & OAuth 2.1 / OIDC authentication sign-off
+- **BE-002** — OpenAPI 3.1 contract, HTTPS/TLS & PostgreSQL RLS session middleware
+- **BE-003** — Pure German Compliance Engine (`ArbZG` §3–§5, `JArbSchG`, `BUrIG`, NRW holidays)
+- **BE-004** — v1 Core REST APIs (Employees A1, Schedules A2, Vacation A3, eAU A4)
+- **BE-005** — DSGVO Self-Service APIs (AVV PDF, Art. 15 export, Art. 17 erasure, Audit Log)

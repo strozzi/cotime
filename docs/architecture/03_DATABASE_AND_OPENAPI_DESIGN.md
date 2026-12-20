@@ -1,6 +1,11 @@
 # 03 · ArbeitsZeit — Multi-Tenant Database & OpenAPI 3.1 Contract Design
 
-> **Architectural Rule:** Frontend and Backend are **strictly separated**. Every single interaction between the Frontend and the `.NET` Backend flows over **HTTPS (TLS 1.3)** using a versioned **OpenAPI 3.1** specification. Multi-tenancy (`practice_id`) is enforced at **both** the API authorization layer and the **PostgreSQL Row-Level Security (RLS)** layer.
+> **Architectural Rule:** Frontend and Backend are **strictly separated** (backend tech stack currently under review). Every single interaction between the Frontend and Backend flows over **HTTPS (TLS 1.3)** using a versioned **OpenAPI 3.1** specification. Multi-tenancy (`practice_id`) is enforced at **both** the API authorization layer and the **PostgreSQL Row-Level Security (RLS)** layer.
+>
+> **Canonical Executable SQL Scripts:**
+> - Schema & RLS DDL: [`database/001_create_schema.sql`](../../database/001_create_schema.sql)
+> - NRW Dev Seed: [`database/002_seed_nrw_dev.sql`](../../database/002_seed_nrw_dev.sql)
+> - RLS & Audit Immutability Verification: [`database/verify_rls_and_immutability.sql`](../../database/verify_rls_and_immutability.sql)
 
 ---
 
@@ -16,6 +21,7 @@ erDiagram
     practices ||--o{ leave_requests : manages
     practices ||--o{ eau_absences : tracks
     practices ||--o{ public_holidays : overrides
+    practices ||--o{ gdpr_requests : tracks
     practices ||--o{ audit_logs : records
     employee_types ||--o{ employees : categorizes
     employees ||--o{ shift_assignments : assigned
@@ -26,13 +32,13 @@ erDiagram
 
 ---
 
-## 2. PostgreSQL Multi-Tenant Schema (DDL)
+## 2. PostgreSQL Multi-Tenant Schema (Summary — See `database/001_create_schema.sql`)
 
 ### 2.1 Core Conventions
-- **Tenant Isolation:** Every business table has `practice_id UUID NOT NULL REFERENCES practices(id)` and composite indexes leading with `practice_id`.
+- **Tenant Isolation:** Every business table has `practice_id UUID NOT NULL REFERENCES practices(id)`, composite tenant foreign keys `(practice_id, <fk_id>)`, and composite indexes leading with `practice_id`.
 - **Timestamps:** All timestamps stored in **UTC (`TIMESTAMPTZ`)**; converted to `Europe/Berlin` solely at the display/grouping layer.
 - **DSGVO Guardrail:** `eau_absences` contains **zero** diagnosis, ICD-10, or free-text medical columns.
-- **Immutability:** `audit_logs` has database-level `REVOKE UPDATE, DELETE` + trigger protection.
+- **Immutability:** `audit_logs` has database-level `REVOKE UPDATE, DELETE, TRUNCATE` on `arbeitszeit_app` + `BEFORE UPDATE OR DELETE` trigger protection.
 
 ```sql
 -- 1. Tenants (Medical Practice Customers)

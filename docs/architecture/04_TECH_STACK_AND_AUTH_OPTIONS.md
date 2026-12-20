@@ -1,8 +1,8 @@
 # 04 · ArbeitsZeit — Technology Stack, OpenAPI & Authentication Options
 
-> **Context:** You are comfortable with **.NET** for the backend, want the **frontend strictly decoupled** from the backend via **OpenAPI over HTTPS**, and need **state-of-the-art authentication** + **German DSGVO compliance** across multiple medical practice customers in one database.
+> **Status:** **Under Review** — Backend framework and OAuth 2.1 / OIDC authentication choices are still open for final review (`tickets/backend/backlog/BE-001.md`).
 >
-> This document lays out the concrete options, trade-offs, and a clear recommendation for your sign-off before real development begins.
+> **Confirmed Decisions:** PostgreSQL 16+ with Row-Level Security (`database/001_create_schema.sql`), strict Frontend/Backend separation via **OpenAPI 3.1 over HTTPS**, local development with **Docker**, and production deployment on a **dedicated VPS**.
 
 ---
 

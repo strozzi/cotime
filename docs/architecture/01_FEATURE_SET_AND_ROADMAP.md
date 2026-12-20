@@ -1,8 +1,8 @@
 # 01 · ArbeitsZeit — Master Feature Set & Release Roadmap
 
-> **Document Purpose:** Single source of truth consolidating all historical requirements (`docs/IMPLEMENTATION_PLAN.md`) and approved product features for **ArbeitsZeit** — a multi-tenant, DSGVO-compliant employee management SaaS for German medical practices (starting in **Nordrhein-Westfalen / NRW**).
+> **Document Purpose:** Single source of truth for all legal rules and approved product features for **ArbeitsZeit** — a multi-tenant, DSGVO-compliant employee management SaaS for German medical practices (starting in **Nordrhein-Westfalen / NRW**).
 >
-> **Strategic Direction (v1):** Focus strictly on **Practice Employee Management, Weekly Scheduling, Vacation/Absence, and Multi-Tenant DSGVO Foundation** — *without* live Clock-In/Out in v1. Cleanly separated Frontend + **.NET** Backend communicating exclusively over **HTTPS + OpenAPI 3.1**.
+> **Strategic Direction (v1):** Focus strictly on **Practice Employee Management, Weekly Scheduling, Vacation/Absence, and Multi-Tenant DSGVO Foundation** — *without* live Clock-In/Out in v1. Cleanly separated Frontend + Backend (backend tech stack currently under review) communicating exclusively over **HTTPS + OpenAPI 3.1**, backed by **PostgreSQL 16+ with Row-Level Security (RLS)**.
 
 ---
 
@@ -28,9 +28,9 @@
 
 ---
 
-## 2. Historical Compliance Rules Retained (from `docs/IMPLEMENTATION_PLAN.md`)
+## 2. German Labor Law Compliance Rules
 
-All German legal compliance rules live in a dedicated, pure, unit-tested **Compliance Engine** (implemented in the `.NET` backend domain layer with table-driven unit tests covering `Europe/Berlin` DST transitions):
+All German legal compliance rules live in a dedicated, pure, unit-tested **Compliance Engine** (implemented in the backend domain layer with table-driven unit tests covering `Europe/Berlin` DST transitions):
 
 - **ArbZG §3 (Max Hours):** 8h/day soft limit, 10.0h/day hard ceiling, 24-week rolling average ≤ 8h/day. Azubi <18y (JArbSchG): 8.0h/day max.
 - **ArbZG §4 (Breaks — planned in v1 schedules, live in v2):** >6h → ≥30 min; >9h → ≥45 min; split blocks ≥15 min; Azubi <18y: ≥30 min after 4.5h, ≥60 min after 6h.

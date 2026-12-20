@@ -1,21 +1,26 @@
 # AGENTS.md
-Project: ArbeitsZeit (see docs/IMPLEMENTATION_PLAN.md – source of truth for legal rules).
+Project: **ArbeitsZeit** (Source of truth for v1 scope & German legal rules: `docs/architecture/01_FEATURE_SET_AND_ROADMAP.md`).
 
 ## Layout
-- apps/web (React/Vite/Tailwind/shadcn), apps/api (NestJS/Prisma), packages/shared, packages/compliance.
-- Tickets: tickets/backlog → tickets/in-progress → tickets/done. One ticket per PR.
+- `apps/web` — Decoupled Frontend PWA (React / Vite / Tailwind, locked Fresh Botanical design system).
+- `database/` — Canonical PostgreSQL 16+ creation script (`001_create_schema.sql`), NRW dev seed (`002_seed_nrw_dev.sql`), and RLS/immutability verification (`verify_rls_and_immutability.sql`).
+- `docs/architecture/` — v1 Feature Set, UI Blueprint, Database & OpenAPI 3.1 Contract, Tech Stack/Auth Options, HTML5 & PWA Plan.
+- `docs/design/` — Locked Fresh Botanical Clinical-Spa tokens, design system, mockups, and visual dossier.
+- `tickets/` — Strictly divided by section (`tickets/database/`, `tickets/frontend/`, `tickets/backend/`; more sections may be added later). Each section uses `backlog/` → `in-progress/` → `done/`. One ticket per PR.
+- Backend service — **Tech stack under review** (see `docs/architecture/04_TECH_STACK_AND_AUTH_OPTIONS.md` and `tickets/backend/backlog/BE-001.md`).
 
 ## Commands
-`pnpm install`, `pnpm dev`, `pnpm build`, `pnpm lint`, `pnpm test`, `pnpm typecheck` (all via turbo).
+- Frontend workspace: `pnpm install`, `pnpm dev`, `pnpm build`, `pnpm lint`, `pnpm test`, `pnpm typecheck` (via turbo).
+- Database scripts: `psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -f database/001_create_schema.sql` (and `002_seed_nrw_dev.sql`, `verify_rls_and_immutability.sql`).
 
 ## Rules
 - TypeScript strict. No `any`.
-- Every business table has `practice_id UUID`; every query is scoped by it.
-- Store UTC (TIMESTAMPTZ); convert to Europe/Berlin only at display/grouping.
-- Legal rules live only in packages/compliance as pure, unit-tested functions.
-- Never store medical diagnoses (AU: dates/status only).
-- Manual time/shift edits require reason + manager approval and write an immutable audit_logs row.
-- Never commit secrets; use .env (see .env.example).
+- Every business table has `practice_id UUID NOT NULL` with leading-`practice_id` indexes, composite tenant foreign keys, and PostgreSQL Row-Level Security (RLS) enforced via `app.current_practice_id`.
+- Store UTC (`TIMESTAMPTZ`); convert to `Europe/Berlin` only at display/grouping.
+- German legal compliance rules (`ArbZG`, `JArbSchG`, `BUrIG`, NRW/16 Bundesländer holidays) live as pure, unit-tested domain functions in the backend compliance layer.
+- Never store medical diagnoses (`eau_absences`: dates & status only).
+- Manual HR/schedule edits and approvals require a reason and write an immutable `audit_logs` row (DB trigger + revoked `UPDATE`/`DELETE`).
+- Never commit secrets; use `.env` (see `.env.example`).
 - Keep changes atomic; update ticket acceptance checkboxes.
 - Always keep this `AGENTS.md` file updated whenever project architecture, scope, design tokens, or workflow decisions change.
 
@@ -23,9 +28,10 @@ Project: ArbeitsZeit (see docs/IMPLEMENTATION_PLAN.md – source of truth for le
 - User's local macOS repository folder: `/Users/jerry/DEV/github/rbeitszeit` (remote repo: `strozzi/cotime`).
 - When giving local pull/open commands for macOS, always target `/Users/jerry/DEV/github/rbeitszeit`.
 
-## Approved Design & v1 Architecture (see docs/architecture/01–05 & docs/design/)
+## Approved Design & v1 Architecture (see `docs/architecture/01–05` & `docs/design/`)
 - **Locked Design System:** Fresh Botanical Clinical-Spa (`docs/design/tokens.json`, `docs/design/DESIGN_SYSTEM.md`, `docs/design/ArbeitsZeit_Visual_Dossier.html`) — Porcelain `#F7F9F7`, Pure White `#FFFFFF`, Eucalyptus Sage `#3A6B5C` / `#E8F2EE`, Warm Peach `#E8927C` / `#FDEEE8`, Pine Charcoal `#1F2D28`, everyday German (`de-DE`), mobile-first PWA.
 - **Approved v1 Scope:** Core employee management (**A1–A4**: Mitarbeiterakte, NRW weekly schedule, configurable vacation, DSGVO-safe eAU) + Multi-Tenant PostgreSQL RLS & DSGVO foundation (**D1–D4**). Live Clock-In/Out (**C1**) and **B1–B6 / C2–C3** are recorded for future versions.
 - **Default Bundesland:** Nordrhein-Westfalen (`NW` / NRW, 11 statutory holidays).
-- **Target Architecture:** Decoupled Frontend (PWA) ↔ `.NET` Backend communicating exclusively over HTTPS + OpenAPI 3.1 with PostgreSQL Row-Level Security (RLS) and OAuth 2.1 / OIDC auth (options pending final sign-off in `docs/architecture/04_TECH_STACK_AND_AUTH_OPTIONS.md`).
+- **Target Architecture:** Decoupled Frontend (PWA) ↔ Backend API communicating exclusively over HTTPS + OpenAPI 3.1 with PostgreSQL 16+ Row-Level Security (RLS). Local development via Docker; production deployment targeting a dedicated VPS. Backend tech stack & OAuth 2.1/OIDC auth remain **under review** (`BE-001`).
+
 
